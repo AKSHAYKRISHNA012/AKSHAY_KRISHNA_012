@@ -1,7 +1,7 @@
-import { Github, Linkedin, Mail, ArrowUp } from 'lucide-react';
+import { Github, Linkedin, Mail, ArrowUp, QrCode } from 'lucide-react';
 import { PROFILE } from '../data/portfolioData';
 
-export default function Footer() {
+export default function Footer({ onOpenQrCard }) {
   return (
     <footer className="no-print border-t border-white/[0.08] bg-[#070A12] py-10">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
@@ -40,6 +40,15 @@ export default function Footer() {
           >
             <Mail className="w-4 h-4" />
           </a>
+          <button
+            type="button"
+            onClick={onOpenQrCard}
+            aria-label="Open Networking QR and Contact Card"
+            title="Save Contact QR / vCard"
+            className="p-2.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.1] border border-white/10 text-slate-300 hover:text-amber-300 transition-colors cursor-pointer"
+          >
+            <QrCode className="w-4 h-4" />
+          </button>
           <a
             href="#hero"
             aria-label="Back to top"

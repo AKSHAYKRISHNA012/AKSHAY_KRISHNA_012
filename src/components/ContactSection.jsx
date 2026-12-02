@@ -14,6 +14,7 @@ import {
   Phone,
   Sparkles,
   Loader2,
+  QrCode,
 } from 'lucide-react';
 import { PROFILE, TARGET_ROLES } from '../data/portfolioData';
 import RoleFitMatcher from './RoleFitMatcher';
@@ -21,6 +22,7 @@ import RoleFitMatcher from './RoleFitMatcher';
 export default function ContactSection({
   onDownloadResume,
   onOpenResumePreview,
+  onOpenQrCard,
   copied,
   onCopyEmail,
   onCopyBrief,
@@ -276,16 +278,16 @@ export default function ContactSection({
                 </div>
               </div>
 
-              {/* Direct PDF Download + Preview */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+              {/* Direct PDF Download + Preview + QR */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
                 <a
                   href={PROFILE.resumePdfPath}
                   download={PROFILE.resumePdfFilename}
                   onClick={() => onDownloadResume()}
-                  className="flex items-center justify-center gap-2 py-3 px-4 rounded-xl font-semibold text-sm bg-cyan-400 hover:bg-cyan-300 text-slate-950 transition-all cursor-pointer"
+                  className="flex items-center justify-center gap-2 py-3 px-3 rounded-xl font-semibold text-xs sm:text-sm bg-cyan-400 hover:bg-cyan-300 text-slate-950 transition-all cursor-pointer"
                 >
                   <FileDown className="w-4 h-4" />
-                  <span>Download PDF</span>
+                  <span>PDF CV</span>
                 </a>
                 <a
                   href="#resume"
@@ -293,11 +295,19 @@ export default function ContactSection({
                     e.preventDefault();
                     onOpenResumePreview();
                   }}
-                  className="flex items-center justify-center gap-2 py-3 px-4 rounded-xl font-semibold text-sm bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-white transition-all cursor-pointer"
+                  className="flex items-center justify-center gap-2 py-3 px-3 rounded-xl font-semibold text-xs sm:text-sm bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-white transition-all cursor-pointer"
                 >
                   <FileText className="w-4 h-4 text-cyan-400" />
-                  <span>Preview CV</span>
+                  <span>Preview</span>
                 </a>
+                <button
+                  type="button"
+                  onClick={onOpenQrCard}
+                  className="flex items-center justify-center gap-2 py-3 px-3 rounded-xl font-semibold text-xs sm:text-sm bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/35 text-amber-300 transition-all cursor-pointer"
+                >
+                  <QrCode className="w-4 h-4" />
+                  <span>QR / vCard</span>
+                </button>
               </div>
             </div>
           </motion.div>

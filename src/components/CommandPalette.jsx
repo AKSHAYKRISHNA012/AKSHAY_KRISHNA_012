@@ -13,6 +13,7 @@ import {
   CornerDownLeft,
   X,
   Camera,
+  QrCode,
 } from 'lucide-react';
 import { CHAPTERS, PROJECTS, PROFILE, RECRUITER_LENSES } from '../data/portfolioData';
 
@@ -24,6 +25,7 @@ export default function CommandPalette({
   onCopyEmail,
   onCopyPitch,
   onOpenTerminal,
+  onOpenQrCard,
   onSelectProject,
   onChangeLens,
 }) {
@@ -55,6 +57,14 @@ export default function CommandPalette({
         hint: 'Clipboard',
         icon: Copy,
         run: () => onCopyEmail(),
+      },
+      {
+        id: 'act-qr',
+        group: 'Quick Actions',
+        label: 'Open Networking QR Code & vCard (.vcf)',
+        hint: 'Contact',
+        icon: QrCode,
+        run: () => onOpenQrCard(),
       },
       {
         id: 'act-terminal',
@@ -142,7 +152,7 @@ export default function CommandPalette({
         item.group.toLowerCase().includes(q) ||
         item.hint.toLowerCase().includes(q)
     );
-  }, [query, onDownloadResume, onOpenResumePreview, onCopyEmail, onCopyPitch, onOpenTerminal, onSelectProject, onChangeLens]);
+  }, [query, onDownloadResume, onOpenResumePreview, onCopyEmail, onCopyPitch, onOpenTerminal, onOpenQrCard, onSelectProject, onChangeLens]);
 
   useEffect(() => {
     setSelectedIndex(0);

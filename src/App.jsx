@@ -15,6 +15,7 @@ import CommandPalette from './components/CommandPalette';
 import AskStoryWidget from './components/AskStoryWidget';
 import PhotoLightbox from './components/PhotoLightbox';
 import DeveloperTerminal from './components/DeveloperTerminal';
+import QrCardModal from './components/QrCardModal';
 import { PROFILE, GALLERY_PHOTOS, CHAPTERS, RECRUITER_LENSES } from './data/portfolioData';
 
 const OBSERVED_SECTIONS = [
@@ -35,6 +36,7 @@ export default function App() {
   const [selectedProject, setSelectedProject] = useState(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [terminalOpen, setTerminalOpen] = useState(false);
+  const [qrOpen, setQrOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [toast, setToast] = useState(null);
   const [lightboxIndex, setLightboxIndex] = useState(null);
@@ -264,15 +266,22 @@ export default function App() {
         <ContactSection
           onDownloadResume={() => handleDownloadResume(false)}
           onOpenResumePreview={handleOpenResumePreview}
+          onOpenQrCard={() => setQrOpen(true)}
           copied={copied}
           onCopyEmail={handleCopyEmail}
           onCopyBrief={handleCopyBrief}
         />
       </main>
 
-      <Footer />
+      <Footer onOpenQrCard={() => setQrOpen(true)} />
 
       <ResumeModal isOpen={resumeOpen} onClose={handleCloseResume} />
+
+      <QrCardModal
+        isOpen={qrOpen}
+        onClose={() => setQrOpen(false)}
+        onVcfDownloaded={() => showToast('Saved Akshay_Krishna_A.vcf contact card')}
+      />
 
       <PhotoLightbox
         activeIndex={lightboxIndex}
@@ -288,6 +297,7 @@ export default function App() {
         onCopyEmail={handleCopyEmail}
         onCopyPitch={handleCopyPitch}
         onOpenTerminal={() => setTerminalOpen(true)}
+        onOpenQrCard={() => setQrOpen(true)}
         onSelectProject={setSelectedProject}
         onChangeLens={setActiveLens}
       />
