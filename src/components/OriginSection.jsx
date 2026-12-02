@@ -9,8 +9,9 @@ import {
   Trophy,
   ChevronRight,
   CheckCircle2,
+  Orbit,
 } from 'lucide-react';
-import { EDUCATION, LEADERSHIP_TIMELINE } from '../data/portfolioData';
+import { EDUCATION, LEADERSHIP_TIMELINE, ORBIT_MILESTONES } from '../data/portfolioData';
 import JourneyMap from './JourneyMap';
 
 const LEADERSHIP_ICONS = {
@@ -21,7 +22,7 @@ const LEADERSHIP_ICONS = {
   mulearn: Trophy,
 };
 
-export default function OriginSection({ onOpenPhoto }) {
+export default function OriginSection({ onOpenPhoto, onOpenOrbit }) {
   const [selectedId, setSelectedId] = useState(LEADERSHIP_TIMELINE[0].id);
 
   return (
@@ -96,6 +97,58 @@ export default function OriginSection({ onOpenPhoto }) {
                 <CheckCircle2 className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" />
                 <span>{item}</span>
               </div>
+            ))}
+          </div>
+        </motion.div>
+
+        {/* Interactive Orbit Line Story Launcher */}
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-60px' }}
+          transition={{ duration: 0.45 }}
+          className="glass-card rounded-2xl p-6 sm:p-7 mb-14 border border-cyan-400/30 relative overflow-hidden"
+        >
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+            <div className="flex items-start gap-3.5">
+              <span className="w-11 h-11 rounded-xl bg-gradient-to-br from-cyan-500/20 to-amber-500/20 border border-cyan-400/35 flex items-center justify-center text-cyan-300 shrink-0">
+                <Orbit className="w-5 h-5" />
+              </span>
+              <div>
+                <span className="font-mono text-[11px] uppercase tracking-widest text-amber-400">
+                  Interactive Orbital Narrative
+                </span>
+                <h3 className="font-display text-xl sm:text-2xl font-bold text-white">
+                  The Orbit Line: School → TVM to Kottayam → SETORA → Out of Comfort Zone
+                </h3>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={onOpenOrbit}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm bg-gradient-to-r from-cyan-400 to-cyan-300 hover:from-cyan-300 hover:to-cyan-200 text-slate-950 shadow-md shadow-cyan-500/20 transition-all shrink-0 self-start md:self-center cursor-pointer"
+            >
+              <Orbit className="w-4 h-4" />
+              <span>Launch Orbit Modal</span>
+            </button>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {ORBIT_MILESTONES.map((step, idx) => (
+              <button
+                key={step.id}
+                type="button"
+                onClick={onOpenOrbit}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/[0.04] hover:bg-cyan-500/15 border border-white/10 hover:border-cyan-400/40 text-[11px] font-mono text-slate-300 hover:text-cyan-200 transition-colors cursor-pointer"
+              >
+                <span className={step.isEscape ? 'text-emerald-400' : 'text-amber-400'}>
+                  {step.orbitNumber}
+                </span>
+                <span>{step.title.split('(')[0].split('→')[0].trim()}</span>
+                {idx < ORBIT_MILESTONES.length - 1 && (
+                  <span className="text-slate-600 pl-0.5">→</span>
+                )}
+              </button>
             ))}
           </div>
         </motion.div>

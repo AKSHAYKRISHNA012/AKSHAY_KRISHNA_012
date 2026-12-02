@@ -14,6 +14,7 @@ import {
   X,
   Camera,
   QrCode,
+  Orbit,
 } from 'lucide-react';
 import { CHAPTERS, PROJECTS, PROFILE, RECRUITER_LENSES } from '../data/portfolioData';
 
@@ -26,6 +27,7 @@ export default function CommandPalette({
   onCopyPitch,
   onOpenTerminal,
   onOpenQrCard,
+  onOpenOrbit,
   onSelectProject,
   onChangeLens,
 }) {
@@ -57,6 +59,14 @@ export default function CommandPalette({
         hint: 'Clipboard',
         icon: Copy,
         run: () => onCopyEmail(),
+      },
+      {
+        id: 'act-orbit',
+        group: 'Quick Actions',
+        label: 'Open The Orbit Line (School → SJCET → SETORA → New Journey)',
+        hint: '#orbit',
+        icon: Orbit,
+        run: () => onOpenOrbit(),
       },
       {
         id: 'act-qr',
@@ -152,7 +162,7 @@ export default function CommandPalette({
         item.group.toLowerCase().includes(q) ||
         item.hint.toLowerCase().includes(q)
     );
-  }, [query, onDownloadResume, onOpenResumePreview, onCopyEmail, onCopyPitch, onOpenTerminal, onOpenQrCard, onSelectProject, onChangeLens]);
+  }, [query, onDownloadResume, onOpenResumePreview, onCopyEmail, onCopyPitch, onOpenTerminal, onOpenQrCard, onOpenOrbit, onSelectProject, onChangeLens]);
 
   useEffect(() => {
     setSelectedIndex(0);

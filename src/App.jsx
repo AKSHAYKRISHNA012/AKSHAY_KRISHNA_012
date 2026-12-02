@@ -16,6 +16,7 @@ import AskStoryWidget from './components/AskStoryWidget';
 import PhotoLightbox from './components/PhotoLightbox';
 import DeveloperTerminal from './components/DeveloperTerminal';
 import QrCardModal from './components/QrCardModal';
+import OrbitStoryModal from './components/OrbitStoryModal';
 import { PROFILE, GALLERY_PHOTOS, CHAPTERS, RECRUITER_LENSES } from './data/portfolioData';
 
 const OBSERVED_SECTIONS = [
@@ -37,6 +38,9 @@ export default function App() {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [terminalOpen, setTerminalOpen] = useState(false);
   const [qrOpen, setQrOpen] = useState(false);
+  const [orbitOpen, setOrbitOpen] = useState(
+    () => typeof window !== 'undefined' && window.location.hash === '#orbit'
+  );
   const [copied, setCopied] = useState(false);
   const [toast, setToast] = useState(null);
   const [lightboxIndex, setLightboxIndex] = useState(null);
@@ -117,7 +121,13 @@ export default function App() {
       const tag = document.activeElement?.tagName?.toLowerCase();
       const isTyping = tag === 'input' || tag === 'textarea' || tag === 'select';
       const anyModalOpen =
-        paletteOpen || terminalOpen || resumeOpen || selectedProject || lightboxIndex !== null;
+        paletteOpen ||
+        terminalOpen ||
+        resumeOpen ||
+        qrOpen ||
+        orbitOpen ||
+        selectedProject ||
+        lightboxIndex !== null;
 
       if (isTyping || anyModalOpen || e.ctrlKey || e.metaKey || e.altKey) return;
 
@@ -141,13 +151,15 @@ export default function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activeSection, paletteOpen, terminalOpen, resumeOpen, selectedProject, lightboxIndex]);
+  }, [activeSection, paletteOpen, terminalOpen, resumeOpen, qrOpen, orbitOpen, selectedProject, lightboxIndex]);
 
-  // Support #resume hash navigation
+  // Support #resume and #orbit hash navigation
   useEffect(() => {
     const onHashChange = () => {
       if (window.location.hash === '#resume') {
         setResumeOpen(true);
+      } else if (window.location.hash === '#orbit') {
+        setOrbitOpen(true);
       }
     };
     window.addEventListener('hashchange', onHashChange);
@@ -254,8 +266,12 @@ export default function App() {
           onChangeLens={setActiveLens}
           onOpenPhoto={handleOpenPhoto}
           onCopyPitch={handleCopyPitch}
+          onOpenOrbit={() => setOrbitOpen(true)}
         />
-        <OriginSection onOpenPhoto={handleOpenPhoto} />
+        <OriginSection
+          onOpenPhoto={handleOpenPhoto}
+          onOpenOrbit={() => setOrbitOpen(true)}
+        />
         <ExperienceSection />
         <BuildsSection
           activeLens={activeLens}
@@ -283,6 +299,12 @@ export default function App() {
         onVcfDownloaded={() => showToast('Saved Akshay_Krishna_A.vcf contact card')}
       />
 
+      <OrbitStoryModal
+        isOpen={orbitOpen}
+        onClose={() => setOrbitOpen(false)}
+        onOpenPhoto={handleOpenPhoto}
+      />
+
       <PhotoLightbox
         activeIndex={lightboxIndex}
         onChangeIndex={setLightboxIndex}
@@ -298,6 +320,7 @@ export default function App() {
         onCopyPitch={handleCopyPitch}
         onOpenTerminal={() => setTerminalOpen(true)}
         onOpenQrCard={() => setQrOpen(true)}
+        onOpenOrbit={() => setOrbitOpen(true)}
         onSelectProject={setSelectedProject}
         onChangeLens={setActiveLens}
       />

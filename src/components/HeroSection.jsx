@@ -10,6 +10,7 @@ import {
   Terminal,
   Compass,
   Share2,
+  Orbit,
 } from 'lucide-react';
 import { PROFILE, PROOF_METRICS, RECRUITER_LENSES, GALLERY_PHOTOS } from '../data/portfolioData';
 
@@ -21,6 +22,7 @@ export default function HeroSection({
   onChangeLens,
   onOpenPhoto,
   onCopyPitch,
+  onOpenOrbit,
 }) {
   const currentLens =
     RECRUITER_LENSES.find((l) => l.id === activeLens) || RECRUITER_LENSES[0];
@@ -133,6 +135,15 @@ export default function HeroSection({
                 <span>View GitHub</span>
                 <ArrowUpRight className="w-4 h-4 text-cyan-400 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
               </a>
+
+              <button
+                type="button"
+                onClick={onOpenOrbit}
+                className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl font-semibold text-sm text-cyan-200 bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-400/35 transition-all cursor-pointer"
+              >
+                <Orbit className="w-4 h-4 text-cyan-400" />
+                <span>My Orbit Story</span>
+              </button>
 
               <button
                 type="button"
