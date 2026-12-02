@@ -666,6 +666,19 @@ export const TARGET_ROLES = [
   'Project Manager / Coordinator',
 ];
 
+export const FEATURED_VIDEO = {
+  id: '2KeBLcsFw_E',
+  embedUrl: 'https://www.youtube.com/embed/2KeBLcsFw_E?rel=0',
+  watchUrl: 'https://youtu.be/2KeBLcsFw_E?si=yjQyHt65nKvilarS',
+  source: 'Asianet News',
+  badge: 'Media & Broadcast Feature',
+  title: 'Kerala Youth Contingent — Viksit Bharat Young Leaders Dialogue 2025',
+  originalTitle:
+    '10-ാം ക്ലാസ് വിദ്യാർത്ഥി മുതൽ ഡോക്ടർ വരെ; വികസിത് ഭാരത് ലീഡേഴ്സ് ഡയലോഗിൽ കേരളത്തിൽ നിന്ന് ഇവർ',
+  description:
+    'Featured in Asianet News coverage highlighting the Kerala youth delegation selected to represent the state at Bharat Mandapam, New Delhi.',
+};
+
 export const GALLERY_CATEGORIES = [
   'All',
   'Hackathons & Tech',

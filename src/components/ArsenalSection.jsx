@@ -17,6 +17,8 @@ import {
   Camera,
   Maximize2,
   ChevronDown,
+  Tv,
+  ArrowUpRight,
 } from 'lucide-react';
 import {
   SKILL_CATEGORIES,
@@ -25,6 +27,7 @@ import {
   CONFERENCES_AND_WRITING,
   GALLERY_PHOTOS,
   GALLERY_CATEGORIES,
+  FEATURED_VIDEO,
 } from '../data/portfolioData';
 import CapabilityRadar from './CapabilityRadar';
 
@@ -411,6 +414,53 @@ export default function ArsenalSection({ onOpenPhoto }) {
               </button>
             </div>
           )}
+        </div>
+
+        {/* Featured Media & Broadcast Video (After Photo Section) */}
+        <div id="media-feature" className="mt-14 pt-10 border-t border-white/[0.08]">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+            <div>
+              <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-amber-400 mb-2">
+                <Tv className="w-4 h-4" />
+                <span>{FEATURED_VIDEO.badge} • {FEATURED_VIDEO.source}</span>
+              </div>
+              <h3 className="font-display text-2xl sm:text-3xl font-bold text-white">
+                {FEATURED_VIDEO.title}
+              </h3>
+              <p className="text-sm text-slate-300 mt-1.5 max-w-2xl">
+                {FEATURED_VIDEO.description}
+              </p>
+            </div>
+            <a
+              href={FEATURED_VIDEO.watchUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-mono bg-white/[0.05] hover:bg-amber-500/15 border border-white/15 hover:border-amber-400/40 text-amber-300 transition-colors self-start sm:self-center shrink-0"
+            >
+              <span>Watch on YouTube</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </a>
+          </div>
+
+          <div className="glass-card rounded-2xl p-3 sm:p-4 border border-white/15 overflow-hidden">
+            <div className="relative w-full aspect-video rounded-xl overflow-hidden bg-slate-950">
+              <iframe
+                src={FEATURED_VIDEO.embedUrl}
+                title={FEATURED_VIDEO.title}
+                loading="lazy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerPolicy="strict-origin-when-cross-origin"
+                allowFullScreen
+                className="absolute inset-0 w-full h-full border-0"
+              />
+            </div>
+            <div className="px-2 pt-3 pb-1 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+              <span className="truncate">{FEATURED_VIDEO.originalTitle}</span>
+              <span className="font-mono text-[11px] text-cyan-300 shrink-0">
+                Broadcast: {FEATURED_VIDEO.source}
+              </span>
+            </div>
+          </div>
         </div>
       </div>
     </section>
