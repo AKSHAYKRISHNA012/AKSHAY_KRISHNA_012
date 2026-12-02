@@ -250,17 +250,15 @@ export default function App() {
         <HeroSection
           activeLens={activeLens}
           onChangeLens={setActiveLens}
-          onOpenPalette={() => setPaletteOpen(true)}
           onOpenPhoto={handleOpenPhoto}
           onCopyPitch={handleCopyPitch}
         />
         <OriginSection onOpenPhoto={handleOpenPhoto} />
-        <ExperienceSection onOpenPhoto={handleOpenPhoto} />
+        <ExperienceSection />
         <BuildsSection
           activeLens={activeLens}
           selectedProject={selectedProject}
           onSelectProject={setSelectedProject}
-          onOpenPhoto={handleOpenPhoto}
         />
         <ArsenalSection onOpenPhoto={handleOpenPhoto} />
         <ContactSection
@@ -268,7 +266,6 @@ export default function App() {
           onOpenResumePreview={handleOpenResumePreview}
           copied={copied}
           onCopyEmail={handleCopyEmail}
-          onCopyPitch={handleCopyPitch}
           onCopyBrief={handleCopyBrief}
         />
       </main>

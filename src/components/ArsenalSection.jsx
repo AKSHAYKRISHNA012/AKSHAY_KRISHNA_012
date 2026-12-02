@@ -16,6 +16,7 @@ import {
   Mic,
   Camera,
   Maximize2,
+  ChevronDown,
 } from 'lucide-react';
 import {
   SKILL_CATEGORIES,
@@ -26,7 +27,6 @@ import {
   GALLERY_CATEGORIES,
 } from '../data/portfolioData';
 import CapabilityRadar from './CapabilityRadar';
-import ChapterBridge from './ChapterBridge';
 
 const CATEGORY_ICONS = {
   languages: Code2,
@@ -43,11 +43,14 @@ const RECOGNITION_ICONS = [Award, Trophy, ShieldCheck, BookOpen];
 export default function ArsenalSection({ onOpenPhoto }) {
   const [focusedCategory, setFocusedCategory] = useState('all');
   const [galleryCategory, setGalleryCategory] = useState('All');
+  const [showAllPhotos, setShowAllPhotos] = useState(false);
 
-  const visiblePhotos =
+  const filteredPhotos =
     galleryCategory === 'All'
       ? GALLERY_PHOTOS
       : GALLERY_PHOTOS.filter((p) => p.category === galleryCategory);
+
+  const visiblePhotos = showAllPhotos ? filteredPhotos : filteredPhotos.slice(0, 6);
 
   return (
     <section
@@ -328,7 +331,10 @@ export default function ArsenalSection({ onOpenPhoto }) {
                   <button
                     key={cat}
                     type="button"
-                    onClick={() => setGalleryCategory(cat)}
+                    onClick={() => {
+                      setGalleryCategory(cat);
+                      setShowAllPhotos(false);
+                    }}
                     className={`px-3.5 py-1.5 rounded-xl text-xs font-mono border transition-all cursor-pointer ${
                       isActive
                         ? 'bg-cyan-400 text-slate-950 border-cyan-300 font-semibold'
@@ -384,13 +390,28 @@ export default function ArsenalSection({ onOpenPhoto }) {
               </motion.button>
             ))}
           </div>
-        </div>
 
-        <ChapterBridge
-          nextId="connect"
-          nextLabel="Chapter 05"
-          nextTitle="The Next Chapter — Connect & Hire"
-        />
+          {filteredPhotos.length > 6 && (
+            <div className="mt-7 flex justify-center">
+              <button
+                type="button"
+                onClick={() => setShowAllPhotos((prev) => !prev)}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-mono text-xs bg-white/[0.05] hover:bg-cyan-500/15 border border-white/15 hover:border-cyan-400/40 text-white transition-all cursor-pointer"
+              >
+                <span>
+                  {showAllPhotos
+                    ? 'Show Fewer Photos'
+                    : `Show All ${filteredPhotos.length} Moments (${filteredPhotos.length - 6} more)`}
+                </span>
+                <ChevronDown
+                  className={`w-4 h-4 text-cyan-400 transition-transform ${
+                    showAllPhotos ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
+            </div>
+          )}
+        </div>
       </div>
     </section>
   );

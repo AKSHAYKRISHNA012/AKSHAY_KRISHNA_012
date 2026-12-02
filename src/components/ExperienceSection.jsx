@@ -11,15 +11,11 @@ import {
   ShieldCheck,
   Cpu,
   Network,
-  Camera,
 } from 'lucide-react';
-import { EXPERIENCES, GALLERY_PHOTOS } from '../data/portfolioData';
+import { EXPERIENCES } from '../data/portfolioData';
 import AnimatedCounter from './AnimatedCounter';
-import ChapterBridge from './ChapterBridge';
 
-const HUDDLE_PHOTO_IDS = ['huddle-balloon', 'huddle-trio', 'huddle-discussion'];
-
-export default function ExperienceSection({ onOpenPhoto }) {
+export default function ExperienceSection() {
   const [founderBriefOpen, setFounderBriefOpen] = useState(true);
 
   return (
@@ -254,66 +250,6 @@ export default function ExperienceSection({ onOpenPhoto }) {
             );
           })}
         </div>
-
-        {/* Huddle Global & Startup Ecosystem Visual Proof */}
-        <div className="mt-12">
-          <div className="flex items-center justify-between gap-4 mb-5">
-            <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-amber-400">
-              <Camera className="w-4 h-4" />
-              <span>Startup Ecosystem &amp; Huddle Global Highlights</span>
-            </div>
-            <a
-              href="#gallery"
-              className="font-mono text-xs text-slate-400 hover:text-cyan-300 transition-colors"
-            >
-              See all 32 moments →
-            </a>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {HUDDLE_PHOTO_IDS.map((id) => {
-              const photo = GALLERY_PHOTOS.find((p) => p.id === id);
-              if (!photo) return null;
-              return (
-                <button
-                  key={photo.id}
-                  type="button"
-                  onClick={() => onOpenPhoto(photo.id)}
-                  className="glass-card-interactive rounded-2xl overflow-hidden text-left group cursor-pointer"
-                >
-                  <div className="relative h-48 overflow-hidden">
-                    <img
-                      src={photo.src}
-                      alt={photo.title}
-                      loading="lazy"
-                      className={`w-full h-full object-cover ${
-                        photo.objectPosition || 'object-center'
-                      } group-hover:scale-105 transition-transform duration-500`}
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#0B0F19] via-transparent to-transparent opacity-80" />
-                    <span className="absolute bottom-3 left-3 font-mono text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-full bg-slate-950/80 border border-white/15 text-amber-300">
-                      {photo.venue}
-                    </span>
-                  </div>
-                  <div className="p-4">
-                    <h4 className="font-display text-sm font-bold text-white group-hover:text-amber-300 transition-colors">
-                      {photo.title}
-                    </h4>
-                    <p className="text-xs text-slate-400 mt-1 line-clamp-2">
-                      {photo.caption}
-                    </p>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <ChapterBridge
-          nextId="builds"
-          nextLabel="Chapter 03"
-          nextTitle="The Builds — Flagship Projects"
-        />
       </div>
     </section>
   );

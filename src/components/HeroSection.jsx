@@ -8,7 +8,6 @@ import {
   ShieldCheck,
   Award,
   Terminal,
-  Command,
   Compass,
   Share2,
 } from 'lucide-react';
@@ -20,7 +19,6 @@ const HERO_MINI_IDS = ['ai-impact-summit', 'permute-award-closeup', 'ust-recogni
 export default function HeroSection({
   activeLens,
   onChangeLens,
-  onOpenPalette,
   onOpenPhoto,
   onCopyPitch,
 }) {
@@ -135,15 +133,6 @@ export default function HeroSection({
                 <span>View GitHub</span>
                 <ArrowUpRight className="w-4 h-4 text-cyan-400 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
               </a>
-
-              <button
-                type="button"
-                onClick={onOpenPalette}
-                className="inline-flex items-center gap-2 px-4 py-3.5 rounded-xl font-mono text-xs text-slate-300 hover:text-white bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 transition-colors cursor-pointer"
-              >
-                <Command className="w-3.5 h-3.5 text-cyan-400" />
-                <span>Quick Jump (Ctrl+K)</span>
-              </button>
 
               <button
                 type="button"

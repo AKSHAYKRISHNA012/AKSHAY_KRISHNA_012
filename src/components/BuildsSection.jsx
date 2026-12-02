@@ -1,24 +1,19 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowUpRight, Sparkles, Layers, Github, Star, Camera } from 'lucide-react';
+import { ArrowUpRight, Sparkles, Layers, Github, Star } from 'lucide-react';
 import {
   PROJECTS,
   PROJECT_CATEGORIES,
   RECRUITER_LENSES,
   GITHUB_FALLBACK_REPOS,
   PROFILE,
-  GALLERY_PHOTOS,
 } from '../data/portfolioData';
 import ProjectModal from './ProjectModal';
-import ChapterBridge from './ChapterBridge';
-
-const HACKATHON_PHOTO_IDS = ['acsia-hackathon', 'hackathon-sprint', 'pitch-jury-panel'];
 
 export default function BuildsSection({
   activeLens,
   selectedProject,
   onSelectProject,
-  onOpenPhoto,
 }) {
   const [activeCategory, setActiveCategory] = useState('All');
   const [githubRepos, setGithubRepos] = useState(GITHUB_FALLBACK_REPOS);
@@ -249,59 +244,6 @@ export default function BuildsSection({
           </AnimatePresence>
         </motion.div>
 
-        {/* Hackathons & Live Build Sprints Visual Proof */}
-        <div className="mb-12">
-          <div className="flex items-center justify-between gap-4 mb-5">
-            <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-cyan-400">
-              <Camera className="w-4 h-4" />
-              <span>Hackathons &amp; Live Build Sprints</span>
-            </div>
-            <a
-              href="#gallery"
-              className="font-mono text-xs text-slate-400 hover:text-cyan-300 transition-colors"
-            >
-              View all 32 moments →
-            </a>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {HACKATHON_PHOTO_IDS.map((id) => {
-              const photo = GALLERY_PHOTOS.find((p) => p.id === id);
-              if (!photo) return null;
-              return (
-                <button
-                  key={photo.id}
-                  type="button"
-                  onClick={() => onOpenPhoto(photo.id)}
-                  className="glass-card-interactive rounded-2xl overflow-hidden text-left group cursor-pointer"
-                >
-                  <div className="relative h-48 overflow-hidden bg-slate-950">
-                    <img
-                      src={photo.src}
-                      alt={photo.title}
-                      loading="lazy"
-                      className={`w-full h-full object-cover ${
-                        photo.objectPosition || 'object-center'
-                      } group-hover:scale-105 transition-transform duration-500`}
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#0B0F19] via-transparent to-transparent opacity-80" />
-                    <span className="absolute bottom-3 left-3 font-mono text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-full bg-slate-950/80 border border-white/15 text-cyan-300">
-                      {photo.venue}
-                    </span>
-                  </div>
-                  <div className="p-4">
-                    <h4 className="font-display text-sm font-bold text-white group-hover:text-cyan-300 transition-colors">
-                      {photo.title}
-                    </h4>
-                    <p className="text-xs text-slate-400 mt-1 line-clamp-2">
-                      {photo.caption}
-                    </p>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
         {/* Live GitHub Activity Bar */}
         <div className="glass-card rounded-2xl p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
@@ -362,12 +304,6 @@ export default function BuildsSection({
             ))}
           </div>
         </div>
-
-        <ChapterBridge
-          nextId="arsenal"
-          nextLabel="Chapter 04"
-          nextTitle="The Arsenal — Skills, Honors & Gallery"
-        />
       </div>
 
       {/* Case Study Modal */}

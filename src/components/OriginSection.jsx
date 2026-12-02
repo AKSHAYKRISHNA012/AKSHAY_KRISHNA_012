@@ -9,13 +9,9 @@ import {
   Trophy,
   ChevronRight,
   CheckCircle2,
-  Camera,
 } from 'lucide-react';
-import { EDUCATION, LEADERSHIP_TIMELINE, GALLERY_PHOTOS } from '../data/portfolioData';
-import ChapterBridge from './ChapterBridge';
+import { EDUCATION, LEADERSHIP_TIMELINE } from '../data/portfolioData';
 import JourneyMap from './JourneyMap';
-
-const ORIGIN_PHOTO_IDS = ['permute-award-closeup', 'iedc-summit-26', 'faya80-group'];
 
 const LEADERSHIP_ICONS = {
   placement: Users,
@@ -238,66 +234,7 @@ export default function OriginSection({ onOpenPhoto }) {
             })}
           </div>
 
-          {/* On-Ground Leadership Moments */}
-          <div className="mt-12">
-            <div className="flex items-center justify-between gap-4 mb-5">
-              <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-cyan-400">
-                <Camera className="w-4 h-4" />
-                <span>Community &amp; Campus Leadership in Action</span>
-              </div>
-              <a
-                href="#gallery"
-                className="font-mono text-xs text-slate-400 hover:text-cyan-300 transition-colors"
-              >
-                View full gallery →
-              </a>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-              {ORIGIN_PHOTO_IDS.map((id) => {
-                const photo = GALLERY_PHOTOS.find((p) => p.id === id);
-                if (!photo) return null;
-                return (
-                  <button
-                    key={photo.id}
-                    type="button"
-                    onClick={() => onOpenPhoto(photo.id)}
-                    className="glass-card-interactive rounded-2xl overflow-hidden text-left group cursor-pointer"
-                  >
-                    <div className="relative h-48 overflow-hidden">
-                      <img
-                        src={photo.src}
-                        alt={photo.title}
-                        loading="lazy"
-                        className={`w-full h-full object-cover ${
-                          photo.objectPosition || 'object-center'
-                        } group-hover:scale-105 transition-transform duration-500`}
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#0B0F19] via-transparent to-transparent opacity-80" />
-                      <span className="absolute bottom-3 left-3 font-mono text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-full bg-slate-950/80 border border-white/15 text-cyan-300">
-                        {photo.venue}
-                      </span>
-                    </div>
-                    <div className="p-4">
-                      <h4 className="font-display text-sm font-bold text-white group-hover:text-cyan-300 transition-colors">
-                        {photo.title}
-                      </h4>
-                      <p className="text-xs text-slate-400 mt-1 line-clamp-2">
-                        {photo.caption}
-                      </p>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
           <JourneyMap onOpenPhoto={onOpenPhoto} />
-
-          <ChapterBridge
-            nextId="trenches"
-            nextLabel="Chapter 02"
-            nextTitle="The Trenches — Industry & Startup Founding"
-          />
         </div>
       </div>
     </section>

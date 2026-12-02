@@ -14,10 +14,6 @@ import {
   Phone,
   Sparkles,
   Loader2,
-  Share2,
-  Code2,
-  ShieldCheck,
-  Users,
 } from 'lucide-react';
 import { PROFILE, TARGET_ROLES } from '../data/portfolioData';
 import RoleFitMatcher from './RoleFitMatcher';
@@ -27,7 +23,6 @@ export default function ContactSection({
   onOpenResumePreview,
   copied,
   onCopyEmail,
-  onCopyPitch,
   onCopyBrief,
 }) {
   const [selectedRole, setSelectedRole] = useState(TARGET_ROLES[0]);
@@ -137,58 +132,14 @@ export default function ContactSection({
           </blockquote>
         </motion.div>
 
-        {/* Verified Delivery & Leadership Proof Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-10">
-          <div className="glass-card rounded-2xl p-5">
-            <div className="flex items-center gap-2 text-cyan-400 font-mono text-xs uppercase tracking-wider mb-2">
-              <Code2 className="w-4 h-4" />
-              <span>Full-Stack &amp; QA Velocity</span>
-            </div>
-            <p className="text-sm text-slate-300 leading-relaxed">
-              Shipped Python (Django/Flask/FastAPI) &amp; JS production modules at Kompetenzen, plus
-              Selenium/PyTest CI automation hitting 90% coverage and -60% manual QA effort.
-            </p>
-          </div>
-          <div className="glass-card rounded-2xl p-5">
-            <div className="flex items-center gap-2 text-amber-400 font-mono text-xs uppercase tracking-wider mb-2">
-              <ShieldCheck className="w-4 h-4" />
-              <span>Security &amp; Applied AI</span>
-            </div>
-            <p className="text-sm text-slate-300 leading-relaxed">
-              Built verifiable cloud deletion (Smart Wipe) at Trinity, Stanford Cryptography I
-              certified, and Acsia Hackathon 2025 Finalist for LangChain/PyTorch workflows.
-            </p>
-          </div>
-          <div className="glass-card rounded-2xl p-5">
-            <div className="flex items-center gap-2 text-cyan-400 font-mono text-xs uppercase tracking-wider mb-2">
-              <Users className="w-4 h-4" />
-              <span>Founder &amp; Coordination</span>
-            </div>
-            <p className="text-sm text-slate-300 leading-relaxed">
-              Co-Founder &amp; Director at SETORA Pvt Ltd, LMCST Placement Coordinator, IEEEXtreme
-              Kerala Co-Lead (80+ branches), and Viksit Bharat 2025 Kerala delegate.
-            </p>
-          </div>
-        </div>
-
         {/* Interactive Role-Fit Matcher */}
         <RoleFitMatcher onCopyBrief={onCopyBrief} />
 
         {/* Target Roles Pill Cloud */}
         <div className="mb-12">
-          <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-            <p className="font-mono text-xs uppercase tracking-wider text-slate-400">
-              Target Roles (Click any role to pre-fill inquiry)
-            </p>
-            <button
-              type="button"
-              onClick={onCopyPitch}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-400/30 transition-colors cursor-pointer"
-            >
-              <Share2 className="w-3.5 h-3.5" />
-              <span>Copy 30s Intro for Your Team</span>
-            </button>
-          </div>
+          <p className="font-mono text-xs uppercase tracking-wider text-slate-400 mb-3">
+            Target Roles (Click any role to pre-fill inquiry)
+          </p>
           <div className="flex flex-wrap gap-2.5">
             {TARGET_ROLES.map((role) => {
               const isSelected = formData.opportunityType === role;
