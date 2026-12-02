@@ -194,6 +194,11 @@ export default function BuildsSection({
                             Lens Match
                           </span>
                         )}
+                        {(project.id === 'smart-wipe' || project.id === 'seo-intelligence') && (
+                          <span className="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/35 text-cyan-200">
+                            Interactive Lab
+                          </span>
+                        )}
                       </div>
                       <span className="p-1.5 rounded-lg bg-white/[0.04] text-slate-400 group-hover:text-cyan-300 group-hover:bg-cyan-500/10 transition-colors">
                         <ArrowUpRight className="w-4 h-4" />

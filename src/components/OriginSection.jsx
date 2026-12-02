@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { EDUCATION, LEADERSHIP_TIMELINE, GALLERY_PHOTOS } from '../data/portfolioData';
 import ChapterBridge from './ChapterBridge';
+import JourneyMap from './JourneyMap';
 
 const ORIGIN_PHOTO_IDS = ['permute-award-closeup', 'iedc-summit-26', 'faya80-group'];
 
@@ -289,6 +290,8 @@ export default function OriginSection({ onOpenPhoto }) {
               })}
             </div>
           </div>
+
+          <JourneyMap onOpenPhoto={onOpenPhoto} />
 
           <ChapterBridge
             nextId="trenches"

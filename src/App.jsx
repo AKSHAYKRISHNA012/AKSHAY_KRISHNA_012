@@ -226,6 +226,14 @@ export default function App() {
     showToast(`30s "${lens.label}" intro copied to clipboard`);
   }, [activeLens, copyTextToClipboard, showToast]);
 
+  const handleCopyBrief = useCallback(
+    async (briefText) => {
+      await copyTextToClipboard(briefText);
+      showToast('Matched interview dossier copied to clipboard');
+    },
+    [copyTextToClipboard, showToast]
+  );
+
   return (
     <div className="min-h-screen bg-[#0B0F19] bg-engineering-grid text-slate-100 relative overflow-x-hidden">
       <Navbar
@@ -261,6 +269,7 @@ export default function App() {
           copied={copied}
           onCopyEmail={handleCopyEmail}
           onCopyPitch={handleCopyPitch}
+          onCopyBrief={handleCopyBrief}
         />
       </main>
 

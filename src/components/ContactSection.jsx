@@ -20,6 +20,7 @@ import {
   Users,
 } from 'lucide-react';
 import { PROFILE, TARGET_ROLES } from '../data/portfolioData';
+import RoleFitMatcher from './RoleFitMatcher';
 
 export default function ContactSection({
   onDownloadResume,
@@ -27,6 +28,7 @@ export default function ContactSection({
   copied,
   onCopyEmail,
   onCopyPitch,
+  onCopyBrief,
 }) {
   const [selectedRole, setSelectedRole] = useState(TARGET_ROLES[0]);
   const [formData, setFormData] = useState({
@@ -168,6 +170,9 @@ export default function ContactSection({
             </p>
           </div>
         </div>
+
+        {/* Interactive Role-Fit Matcher */}
+        <RoleFitMatcher onCopyBrief={onCopyBrief} />
 
         {/* Target Roles Pill Cloud */}
         <div className="mb-12">

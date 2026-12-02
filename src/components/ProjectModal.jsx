@@ -11,6 +11,8 @@ import {
   ArrowRight,
   ArrowUpRight,
 } from 'lucide-react';
+import SmartWipeSimulator from './SmartWipeSimulator';
+import SeoGeoSimulator from './SeoGeoSimulator';
 
 export default function ProjectModal({ project, onClose }) {
   useEffect(() => {
@@ -95,6 +97,9 @@ export default function ProjectModal({ project, onClose }) {
                 />
               </div>
             )}
+
+            {project.id === 'smart-wipe' && <SmartWipeSimulator />}
+            {project.id === 'seo-intelligence' && <SeoGeoSimulator />}
 
             {/* Visual Architecture Flow Diagram */}
             {project.architectureFlow && (
