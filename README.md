@@ -14,8 +14,14 @@ Scroll-driven personal portfolio for **Akshay Krishna A** (2025 B.Tech CSE Gradu
 
 ## Local Development
 ```bash
+# Frontend only
 npm install
 npm run dev
+
+# Full-stack (Frontend + Node/SQLite/Gemini Backend)
+npm install --prefix server
+npm run server   # Starts API on http://localhost:3001
+npm run dev      # Proxies /api/* to http://localhost:3001
 ```
 
 ## Production Build
@@ -26,6 +32,7 @@ npm run build
 ## Customization
 - **Replace Resume PDF:** Drop your original PDF at `public/Akshay_Krishna_A_Resume.pdf` (same filename) to serve it directly on download.
 - **Enable Direct Email Delivery:** Copy `.env.example` to `.env` and set `VITE_WEB3FORMS_KEY` from [web3forms.com](https://web3forms.com/).
+- **Backend API (`server/`):** Node.js + Express + built-in `node:sqlite` (`server/data/portfolio.db`) + `@google/genai` (`gemini-4-hydrogen`). Supports `/api/health`, `/api/contact`, `/api/inquiries` (protected by `ADMIN_TOKEN`), `/api/ask`, and `/api/analytics/event`. Deploy `server/` to Render or Railway and set `VITE_API_URL` in GitHub Pages build variables.
 
 ## Deploy
 - **Vercel:** Connect the repository — `vercel.json` is pre-configured.

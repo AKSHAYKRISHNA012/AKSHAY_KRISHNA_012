@@ -52,6 +52,28 @@ export default function ContactSection({
 
     setSubmitError('');
 
+    // 1. Try custom Node + SQLite backend if configured (or running locally)
+    if (PROFILE.apiBaseUrl !== null) {
+      setSubmitting(true);
+      try {
+        const res = await fetch(`${PROFILE.apiBaseUrl}/api/contact`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(formData),
+        });
+        const data = await res.json();
+        if (res.ok && data.ok) {
+          setDeliveryMode('backend');
+          setSubmitted(true);
+          setSubmitting(false);
+          return;
+        }
+      } catch {
+        // Fall through gracefully to Web3Forms / mailto if backend isn't running
+      }
+      setSubmitting(false);
+    }
+
     if (PROFILE.web3formsKey) {
       setSubmitting(true);
       try {
@@ -327,13 +349,17 @@ export default function ContactSection({
                     <Sparkles className="w-7 h-7" />
                   </div>
                   <h3 className="font-display text-2xl font-bold text-white mb-2">
-                    {deliveryMode === 'web3forms'
+                    {deliveryMode === 'backend'
+                      ? `Saved & Logged, ${formData.name}!`
+                      : deliveryMode === 'web3forms'
                       ? `Delivered to Akshay, ${formData.name}!`
                       : `Message Ready, ${formData.name}!`}
                   </h3>
                   <p className="text-slate-300 text-sm sm:text-base max-w-md mb-6 leading-relaxed">
                     {submitError
                       ? submitError
+                      : deliveryMode === 'backend'
+                      ? `Your inquiry regarding ${formData.opportunityType} has been saved to Akshay's backend database.`
                       : deliveryMode === 'web3forms'
                       ? `Your inquiry regarding ${formData.opportunityType} has been emailed directly to ${PROFILE.email}.`
                       : `Thank you for reaching out regarding ${formData.opportunityType}. Click below to dispatch directly via your email client or copy ${PROFILE.email}.`}

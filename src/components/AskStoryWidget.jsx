@@ -93,6 +93,8 @@ export default function AskStoryWidget({
 }) {
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [interactionId, setInteractionId] = useState(null);
   const [messages, setMessages] = useState([
     {
       id: 'welcome',
@@ -108,17 +110,46 @@ export default function AskStoryWidget({
     }
   }, [messages, open]);
 
-  const sendQuestion = (text) => {
+  const sendQuestion = async (text) => {
     const trimmed = text.trim();
-    if (!trimmed) return;
+    if (!trimmed || loading) return;
+
+    setMessages((prev) => [...prev, { id: `u-${Date.now()}`, role: 'user', text: trimmed }]);
+    setInput('');
+
+    // Try live Gemini backend proxy when available
+    if (PROFILE.apiBaseUrl !== null) {
+      setLoading(true);
+      try {
+        const res = await fetch(`${PROFILE.apiBaseUrl}/api/ask`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            question: trimmed,
+            previousInteractionId: interactionId,
+          }),
+        });
+        const data = await res.json();
+        if (res.ok && data.source && data.source !== 'fallback' && data.answer) {
+          if (data.interactionId) setInteractionId(data.interactionId);
+          setMessages((prev) => [
+            ...prev,
+            { id: `a-${Date.now() + 1}`, role: 'assistant', text: data.answer },
+          ]);
+          setLoading(false);
+          return;
+        }
+      } catch {
+        // Fall back silently to grounded offline responder
+      }
+      setLoading(false);
+    }
 
     const reply = resolveAnswer(trimmed);
     setMessages((prev) => [
       ...prev,
-      { id: `u-${Date.now()}`, role: 'user', text: trimmed },
       { id: `a-${Date.now() + 1}`, role: 'assistant', ...reply },
     ]);
-    setInput('');
   };
 
   const handleAction = (action) => {
@@ -212,6 +243,15 @@ export default function AskStoryWidget({
                   )}
                 </div>
               ))}
+
+              {loading && (
+                <div className="flex items-start">
+                  <div className="rounded-xl px-3.5 py-2 text-xs font-mono bg-white/[0.06] border border-white/10 text-cyan-300">
+                    Thinking...
+                  </div>
+                </div>
+              )}
+              <div ref={endRef} />
 
               {/* Preset Prompts */}
               <div className="pt-2 border-t border-white/10">
