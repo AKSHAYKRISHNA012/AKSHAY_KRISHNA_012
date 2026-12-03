@@ -4,7 +4,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { DatabaseSync } from 'node:sqlite';
 import QRCode from 'qrcode';
+import workerHandler from '../worker/index.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
@@ -236,4 +238,129 @@ test('Backend API integration: health, validation, SQLite contact persistence, a
   } finally {
     serverProc.kill();
   }
+});
+
+// Minimal Cloudflare D1 adapter backed by in-memory SQLite for Worker contract verification
+function createMockD1(sqliteDb) {
+  return {
+    prepare(sql) {
+      const stmt = sqliteDb.prepare(sql);
+      let boundArgs = [];
+      const boundApi = {
+        bind(...args) {
+          boundArgs = args;
+          return boundApi;
+        },
+        async run() {
+          const res = stmt.run(...boundArgs);
+          return {
+            success: true,
+            meta: { last_row_id: Number(res.lastInsertRowid || 0) },
+          };
+        },
+        async all() {
+          return {
+            success: true,
+            results: stmt.all(...boundArgs),
+          };
+        },
+      };
+      return boundApi;
+    },
+  };
+}
+
+test('Cloudflare Worker + D1 API handles CORS, contact persistence, auth guard, ask fallback, and analytics', async () => {
+  const sqliteDb = new DatabaseSync(':memory:');
+  const schemaSql = fs.readFileSync(path.join(rootDir, 'worker', 'schema.sql'), 'utf8');
+  sqliteDb.exec(schemaSql);
+
+  const env = {
+    DB: createMockD1(sqliteDb),
+    ADMIN_TOKEN: 'cf_qa_secret',
+    ALLOWED_ORIGIN: 'https://akshaykrishna012.github.io,http://localhost:5173',
+    GEMINI_API_KEY: '',
+  };
+
+  const invoke = (pathname, { method = 'GET', headers = {}, body } = {}) =>
+    workerHandler.fetch(
+      new Request(`https://akshay-portfolio-api.workers.dev${pathname}`, {
+        method,
+        headers,
+        body: body !== undefined ? JSON.stringify(body) : undefined,
+      }),
+      env
+    );
+
+  // 1. CORS preflight
+  const preflight = await invoke('/api/contact', {
+    method: 'OPTIONS',
+    headers: { Origin: 'https://akshaykrishna012.github.io' },
+  });
+  assert.equal(preflight.status, 204);
+  assert.equal(
+    preflight.headers.get('Access-Control-Allow-Origin'),
+    'https://akshaykrishna012.github.io'
+  );
+
+  // 2. Worker health check
+  const healthRes = await invoke('/api/health');
+  assert.equal(healthRes.status, 200);
+  const healthJson = await healthRes.json();
+  assert.equal(healthJson.runtime, 'cloudflare-workers');
+  assert.equal(healthJson.d1Configured, true);
+
+  // 3. Reject invalid payload cleanly
+  const badRes = await invoke('/api/contact', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: { name: '', email: 'not-an-email', message: '' },
+  });
+  assert.equal(badRes.status, 400);
+
+  // 4. Persist valid inquiry in D1 & verify auth-protected readback
+  const marker = `CF-D1-Check-${Date.now()}`;
+  const saveRes = await invoke('/api/contact', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: {
+      name: 'Cloudflare QA',
+      email: 'cf@example.com',
+      opportunityType: 'Full-Stack Developer',
+      message: marker,
+    },
+  });
+  assert.equal(saveRes.status, 201);
+  const saveJson = await saveRes.json();
+  assert.equal(saveJson.ok, true);
+  assert.ok(saveJson.id > 0);
+
+  const unauthRes = await invoke('/api/inquiries');
+  assert.equal(unauthRes.status, 401);
+
+  // 5. Log analytics event & verify readback with admin token
+  const evRes = await invoke('/api/analytics/event', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: { eventName: 'worker_qa', meta: 'd1' },
+  });
+  assert.equal(evRes.status, 202);
+
+  const authRes = await invoke('/api/inquiries', {
+    headers: { 'x-admin-token': 'cf_qa_secret' },
+  });
+  assert.equal(authRes.status, 200);
+  const authJson = await authRes.json();
+  assert.ok(authJson.inquiries.some((row) => row.message === marker));
+  assert.ok(authJson.stats.some((s) => s.event_name === 'worker_qa' && s.count === 1));
+
+  // 6. Ask endpoint fallback without API key
+  const askRes = await invoke('/api/ask', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: { question: 'What is SETORA?' },
+  });
+  assert.equal(askRes.status, 200);
+  const askJson = await askRes.json();
+  assert.equal(askJson.source, 'fallback');
 });

@@ -19,7 +19,9 @@ export const PROFILE = {
   resumePdfFilename: 'Akshay_Krishna_A_Resume.pdf',
   web3formsKey: import.meta.env.VITE_WEB3FORMS_KEY || '',
   apiBaseUrl:
-    import.meta.env.VITE_API_URL ||
+    (import.meta.env.VITE_API_URL
+      ? import.meta.env.VITE_API_URL.replace(/\/+$/, '')
+      : null) ||
     (typeof window !== 'undefined' &&
     (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
       ? ''

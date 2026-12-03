@@ -1,0 +1,23 @@
+name = "akshay-portfolio-api"
+main = "worker/index.js"
+compatibility_date = "2025-10-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+ALLOWED_ORIGIN = "http://localhost:5173,https://akshaykrishna012.github.io"
+
+# 1. Create the D1 database once:
+#    npx wrangler d1 create akshay-portfolio-db
+# 2. Replace database_id below with the UUID printed by Wrangler:
+[[d1_databases]]
+binding = "DB"
+database_name = "akshay-portfolio-db"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+
+# 3. Apply the schema & set secrets:
+#    npx wrangler d1 execute akshay-portfolio-db --remote --file=worker/schema.sql
+#    npx wrangler secret put GEMINI_API_KEY
+#    npx wrangler secret put ADMIN_TOKEN
+#    npx wrangler secret put WEB3FORMS_KEY   # optional
+# 4. Deploy Worker:
+#    npx wrangler deploy
