@@ -292,6 +292,29 @@ export default function ContactSection({
                 <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-cyan-300 transition-colors" />
               </a>
 
+              {/* Calendly 1:1 Booking */}
+              {PROFILE.calendlyUrl && (
+                <a
+                  href={PROFILE.calendlyUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-between rounded-xl bg-amber-500/[0.06] hover:bg-amber-500/[0.12] border border-amber-400/25 hover:border-amber-400/50 p-4 transition-all group"
+                >
+                  <div className="flex items-center gap-3">
+                    <span className="p-2 rounded-lg bg-amber-500/15 text-amber-300">
+                      <Calendar className="w-4 h-4" />
+                    </span>
+                    <div>
+                      <p className="font-mono text-xs text-amber-300/90">Calendly • 1:1 Call</p>
+                      <p className="text-sm font-medium text-white group-hover:text-amber-200 transition-colors">
+                        calendly.com/akshaykrishna-a-2002
+                      </p>
+                    </div>
+                  </div>
+                  <ArrowUpRight className="w-4 h-4 text-amber-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                </a>
+              )}
+
               {/* Phone & Location */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
                 <a

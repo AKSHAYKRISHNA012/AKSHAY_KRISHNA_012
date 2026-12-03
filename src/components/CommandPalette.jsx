@@ -97,6 +97,14 @@ export default function CommandPalette({
         },
       },
       {
+        id: 'act-calendly',
+        group: 'Quick Actions',
+        label: 'Open Calendly 1:1 Meeting Link',
+        hint: 'External',
+        icon: Calendar,
+        run: () => window.open(PROFILE.calendlyUrl, '_blank', 'noopener,noreferrer'),
+      },
+      {
         id: 'act-orbit',
         group: 'Quick Actions',
         label: 'Open The Orbit Line (School → SJCET → SETORA → New Journey)',

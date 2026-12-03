@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -142,6 +143,7 @@ test('Production dist/ output contains index.html, PDF, all 32 photos, and split
 test('Backend API integration: health, validation, SQLite contact persistence, auth guard, and analytics', async () => {
   const testPort = 3099;
   const adminToken = 'qa_test_token_99';
+  const tempDbPath = path.join(os.tmpdir(), `akshay-qa-${Date.now()}.db`);
   const serverProc = spawn('node', ['server/index.js'], {
     cwd: rootDir,
     env: {
@@ -149,6 +151,7 @@ test('Backend API integration: health, validation, SQLite contact persistence, a
       PORT: String(testPort),
       ADMIN_TOKEN: adminToken,
       GEMINI_API_KEY: '', // Keep API test offline-safe and deterministic
+      PORTFOLIO_DB_PATH: tempDbPath,
     },
     stdio: 'ignore',
   });
@@ -281,6 +284,7 @@ test('Backend API integration: health, validation, SQLite contact persistence, a
     assert.ok(slotsAfterJson.bookedSlots.includes(meetSlot));
   } finally {
     serverProc.kill();
+    setTimeout(() => fs.rmSync(tempDbPath, { force: true }), 100);
   }
 });
 

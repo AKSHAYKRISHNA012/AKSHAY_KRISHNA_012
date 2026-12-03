@@ -12,6 +12,7 @@ export const PROFILE = {
   githubHandle: 'github.com/AKSHAYKRISHNA012',
   linkedinUrl: 'https://www.linkedin.com/in/akshay-krishna-a-749151222',
   linkedinHandle: 'linkedin.com/in/akshay-krishna-a-749151222',
+  calendlyUrl: 'https://calendly.com/akshaykrishna-a-2002/meeting',
   email: 'akshaykrishna.a.2002@gmail.com',
   phone: '+91 9495339212',
   location: 'Nedumangad, Thiruvananthapuram, Kerala, India',

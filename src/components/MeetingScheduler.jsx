@@ -311,10 +311,23 @@ export default function MeetingScheduler({ defaultTopic = '' }) {
           <Video className="w-5 h-5 text-cyan-400" />
           <span>Book a 1:1 Meeting</span>
         </h3>
-        <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-slate-400">
-          <Globe className="w-3.5 h-3.5 text-cyan-400" />
-          <span>Your TZ: {visitorTz}</span>
-        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-slate-400">
+            <Globe className="w-3.5 h-3.5 text-cyan-400" />
+            <span>Your TZ: {visitorTz}</span>
+          </span>
+          {PROFILE.calendlyUrl && (
+            <a
+              href={PROFILE.calendlyUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/35 font-mono text-[11px] text-cyan-200 transition-colors"
+            >
+              <span>Calendly</span>
+              <ExternalLink className="w-3 h-3" />
+            </a>
+          )}
+        </div>
       </div>
 
       {/* Session Type */}
@@ -514,6 +527,20 @@ export default function MeetingScheduler({ defaultTopic = '' }) {
           </>
         )}
       </button>
+
+      {PROFILE.calendlyUrl && (
+        <p className="text-center text-xs text-slate-400">
+          Prefer Calendly with Google/Outlook sync?{' '}
+          <a
+            href={PROFILE.calendlyUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-cyan-300 hover:underline font-medium"
+          >
+            Schedule directly on Calendly →
+          </a>
+        </p>
+      )}
     </form>
   );
 }
