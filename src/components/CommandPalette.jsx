@@ -15,6 +15,7 @@ import {
   Camera,
   QrCode,
   Orbit,
+  Calendar,
 } from 'lucide-react';
 import { CHAPTERS, PROJECTS, PROFILE } from '../data/portfolioData';
 
@@ -83,6 +84,17 @@ export default function CommandPalette({
         hint: 'Techno',
         icon: Terminal,
         run: () => onChangeViewMode('technology'),
+      },
+      {
+        id: 'act-book-meeting',
+        group: 'Quick Actions',
+        label: 'Book a 1:1 Meeting with Akshay (Live Slots + .ics)',
+        hint: '#book',
+        icon: Calendar,
+        run: () => {
+          window.dispatchEvent(new CustomEvent('akshay:open-booking'));
+          document.getElementById('connect')?.scrollIntoView({ behavior: 'smooth' });
+        },
       },
       {
         id: 'act-orbit',

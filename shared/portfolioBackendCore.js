@@ -8,9 +8,20 @@ Answer concisely, accurately, and professionally based strictly on his verified 
 - Projects: Farm Direct (Flutter, Firebase, Dart, KSUM & CPCRI), Agri Guru (Infosys Global Hackathon 2025, React, Node, Gemini API), Smart Wipe (C#, .NET, SQL, Invertible Bloom Filters), SEO Intelligence (Python, LLM APIs, SEO/GEO/AEO), Dorsal Hand Vein Auth & Fake Currency Detection (Python, OpenCV, ML), AI Project Management Assistant (Acsia Hackathon 2025 Finalist at Technopark — Python, FastAPI, PyTorch, LangChain, React, PostgreSQL, Neo4j, Docker, Kubernetes, AWS), Automated Testing for Web App (Selenium, Python, PyTest, Jenkins — 90% coverage, -60% manual QA).
 - Honors & Certs: Viksit Bharat Young Leaders Dialogue 2025 Kerala delegate (Bharat Mandapam, New Delhi, in presence of Hon'ble PM Shri Narendra Modi), ₹60,000 KSUM startup funding, KSUM IDEA FEST 2022 winner, Stanford Cryptography I (Prof. Dan Boneh), Cisco Networking Basics, Amazon KDP author.
 - Target Roles: Full-Stack Developer, Python/Backend Engineer, AI/ML Engineer, QA & Automation Engineer, Project Manager/Coordinator.
+- Meetings: Visitors can book 1:1 meetings directly on the website (15-min Intro, 30-min Technical/Role Fit, 30-min Startup/SETORA Sync; 10:00, 11:30, 15:00, 17:00, 19:30 IST).
 - Contact: akshaykrishna.a.2002@gmail.com | +91 9495339212 | github.com/AKSHAYKRISHNA012.`;
 
 const GEMINI_FALLBACK_MODELS = ['gemini-4-hydrogen', 'gemini-3.5-flash-lite'];
+
+export const MEETING_SLOTS = ['10:00', '11:30', '15:00', '17:00', '19:30'];
+
+export const MEETING_TYPES = [
+  '15-min Intro Call',
+  '30-min Technical / Role Fit',
+  '30-min Startup / SETORA Sync',
+];
+
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
  * Validates and normalizes a recruiter contact form payload.
@@ -46,13 +57,93 @@ export function validateContactPayload(body) {
 }
 
 /**
- * Relays a validated inquiry to Web3Forms if an access key is configured.
+ * Validates a 1:1 meeting booking request (date YYYY-MM-DD, allowed IST slot).
  */
-export async function relayContactToWeb3Forms({
+export function validateMeetingPayload(body) {
+  const {
+    name,
+    email,
+    topic,
+    meetingType,
+    meetingDate,
+    meetingSlot,
+    visitorTimezone,
+    notes,
+  } = body || {};
+
+  if (
+    typeof name !== 'string' ||
+    typeof email !== 'string' ||
+    typeof meetingDate !== 'string' ||
+    typeof meetingSlot !== 'string' ||
+    !name.trim() ||
+    !email.includes('@')
+  ) {
+    return {
+      ok: false,
+      error: 'Please provide your name, email, date, and time slot.',
+      normalized: null,
+    };
+  }
+
+  const cleanDate = meetingDate.trim();
+  const cleanSlot = meetingSlot.trim();
+
+  if (!DATE_RE.test(cleanDate)) {
+    return { ok: false, error: 'Invalid date format (expected YYYY-MM-DD).', normalized: null };
+  }
+
+  if (!MEETING_SLOTS.includes(cleanSlot)) {
+    return { ok: false, error: 'Selected time slot is not available.', normalized: null };
+  }
+
+  // Validate date is not before yesterday (buffer across global timezones) and within 60 days
+  const todayUtc = new Date();
+  todayUtc.setUTCHours(0, 0, 0, 0);
+  const requested = new Date(`${cleanDate}T00:00:00Z`);
+  if (Number.isNaN(requested.getTime())) {
+    return { ok: false, error: 'Invalid calendar date.', normalized: null };
+  }
+  const diffDays = Math.round((requested.getTime() - todayUtc.getTime()) / 86400000);
+  if (diffDays < -1 || diffDays > 60) {
+    return {
+      ok: false,
+      error: 'Please choose a meeting date within the next 60 days.',
+      normalized: null,
+    };
+  }
+
+  return {
+    ok: true,
+    error: null,
+    normalized: {
+      name: name.trim().slice(0, 120),
+      email: email.trim().slice(0, 160),
+      topic: String(topic || 'General Discussion').trim().slice(0, 140) || 'General Discussion',
+      meetingType: MEETING_TYPES.includes(meetingType) ? meetingType : MEETING_TYPES[1],
+      meetingDate: cleanDate,
+      meetingSlot: cleanSlot,
+      visitorTimezone: String(visitorTimezone || 'Asia/Kolkata').trim().slice(0, 80) || 'Asia/Kolkata',
+      notes: String(notes || '').trim().slice(0, 1000),
+    },
+  };
+}
+
+/**
+ * Validates a YYYY-MM-DD query date string.
+ */
+export function isValidIsoDate(dateStr) {
+  return typeof dateStr === 'string' && DATE_RE.test(dateStr.trim());
+}
+
+/**
+ * Relays a validated inquiry or meeting booking to Web3Forms if configured.
+ */
+export async function relayToWeb3Forms({
   web3formsKey,
+  subject,
   name,
   email,
-  opportunityType,
   message,
 }) {
   if (!web3formsKey) return false;
@@ -62,7 +153,7 @@ export async function relayContactToWeb3Forms({
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({
         access_key: web3formsKey,
-        subject: `[AKSHAY.DEV] ${opportunityType || 'Inquiry'} — ${name}`,
+        subject,
         from_name: name,
         email,
         message,
@@ -73,6 +164,22 @@ export async function relayContactToWeb3Forms({
   } catch {
     return false;
   }
+}
+
+export async function relayContactToWeb3Forms({
+  web3formsKey,
+  name,
+  email,
+  opportunityType,
+  message,
+}) {
+  return relayToWeb3Forms({
+    web3formsKey,
+    subject: `[AKSHAY.DEV] ${opportunityType || 'Inquiry'} — ${name}`,
+    name,
+    email,
+    message,
+  });
 }
 
 /**

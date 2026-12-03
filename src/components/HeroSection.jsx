@@ -9,6 +9,7 @@ import {
   Award,
   Share2,
   Orbit,
+  Calendar,
 } from 'lucide-react';
 import { PROFILE, PROOF_METRICS, GALLERY_PHOTOS } from '../data/portfolioData';
 
@@ -126,6 +127,18 @@ export default function HeroSection({
               >
                 <Orbit className="w-4 h-4 text-cyan-400" />
                 <span>My Orbit Story</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  window.dispatchEvent(new CustomEvent('akshay:open-booking'));
+                  document.getElementById('connect')?.scrollIntoView({ behavior: 'smooth' });
+                }}
+                className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl font-semibold text-sm text-amber-200 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-400/35 transition-all cursor-pointer"
+              >
+                <Calendar className="w-4 h-4 text-amber-400" />
+                <span>Book 1:1 Meeting</span>
               </button>
             </div>
           </motion.div>

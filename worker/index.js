@@ -1,6 +1,10 @@
 import {
+  MEETING_SLOTS,
+  isValidIsoDate,
   validateContactPayload,
+  validateMeetingPayload,
   relayContactToWeb3Forms,
+  relayToWeb3Forms,
   askGeminiWithFallback,
   resolveCorsOrigin,
 } from '../shared/portfolioBackendCore.js';
@@ -44,6 +48,34 @@ async function verifyToken(provided, expected) {
     diff |= a[i] ^ b[i];
   }
   return diff === 0;
+}
+
+const MEETINGS_DDL = `CREATE TABLE IF NOT EXISTS meetings (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  email TEXT NOT NULL,
+  topic TEXT NOT NULL,
+  meeting_type TEXT NOT NULL,
+  meeting_date TEXT NOT NULL,
+  meeting_slot TEXT NOT NULL,
+  visitor_timezone TEXT NOT NULL DEFAULT 'Asia/Kolkata',
+  notes TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'confirmed',
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE(meeting_date, meeting_slot)
+)`;
+
+async function queryBookedSlots(db, date) {
+  try {
+    return await db
+      .prepare("SELECT meeting_slot FROM meetings WHERE meeting_date = ? AND status != 'cancelled'")
+      .bind(date)
+      .all();
+  } catch (err) {
+    if (!String(err?.message || '').includes('no such table')) throw err;
+    await db.prepare(MEETINGS_DDL).run();
+    return { results: [] };
+  }
 }
 
 export default {
@@ -123,6 +155,143 @@ export default {
         );
       }
 
+      if (request.method === 'GET' && url.pathname === '/api/meetings/slots') {
+        const date = String(url.searchParams.get('date') || '').trim();
+        if (!isValidIsoDate(date)) {
+          return jsonResponse(
+            { ok: false, error: 'Query param date=YYYY-MM-DD is required.' },
+            400,
+            corsHeaders
+          );
+        }
+
+        if (!env.DB) {
+          return jsonResponse(
+            { ok: false, error: 'D1 database binding (DB) is not configured.' },
+            500,
+            corsHeaders
+          );
+        }
+
+        const bookedRes = await queryBookedSlots(env.DB, date);
+
+        return jsonResponse(
+          {
+            ok: true,
+            date,
+            timezone: 'Asia/Kolkata',
+            allSlots: MEETING_SLOTS,
+            bookedSlots: (bookedRes?.results || []).map((row) => row.meeting_slot),
+          },
+          200,
+          corsHeaders
+        );
+      }
+
+      if (request.method === 'POST' && url.pathname === '/api/meetings') {
+        const body = await parseJsonBody(request);
+        const validation = validateMeetingPayload(body);
+        if (!validation.ok) {
+          return jsonResponse({ ok: false, error: validation.error }, 400, corsHeaders);
+        }
+
+        if (!env.DB) {
+          return jsonResponse(
+            { ok: false, error: 'D1 database binding (DB) is not configured.' },
+            500,
+            corsHeaders
+          );
+        }
+
+        const {
+          name,
+          email,
+          topic,
+          meetingType,
+          meetingDate,
+          meetingSlot,
+          visitorTimezone,
+          notes,
+        } = validation.normalized;
+
+        const insertSql =
+          'INSERT INTO meetings (name, email, topic, meeting_type, meeting_date, meeting_slot, visitor_timezone, notes) VALUES (?, ?, ?, ?, ?, ?, ?, ?)';
+        let insertRes;
+        try {
+          insertRes = await env.DB.prepare(insertSql)
+            .bind(
+              name,
+              email,
+              topic,
+              meetingType,
+              meetingDate,
+              meetingSlot,
+              visitorTimezone,
+              notes
+            )
+            .run();
+        } catch (err) {
+          const msg = String(err?.message || '');
+          if (msg.includes('UNIQUE constraint failed')) {
+            return jsonResponse(
+              { ok: false, error: 'That time slot is already booked. Please choose another time.' },
+              409,
+              corsHeaders
+            );
+          }
+          if (msg.includes('no such table')) {
+            await env.DB.prepare(MEETINGS_DDL).run();
+            insertRes = await env.DB.prepare(insertSql)
+              .bind(
+                name,
+                email,
+                topic,
+                meetingType,
+                meetingDate,
+                meetingSlot,
+                visitorTimezone,
+                notes
+              )
+              .run();
+          } else {
+            throw err;
+          }
+        }
+
+        await env.DB.prepare('INSERT INTO events (event_name, meta) VALUES (?, ?)')
+          .bind('meeting_booked', `${meetingDate} ${meetingSlot} IST`)
+          .run();
+
+        const emailRelayed = await relayToWeb3Forms({
+          web3formsKey: env.WEB3FORMS_KEY || '',
+          subject: `[AKSHAY.DEV] 1:1 Meeting Booked (${meetingDate} ${meetingSlot} IST) — ${name}`,
+          name,
+          email,
+          message: `Type: ${meetingType}\nTopic: ${topic}\nDate: ${meetingDate} ${meetingSlot} IST\nVisitor TZ: ${visitorTimezone}\nNotes: ${notes || 'None'}`,
+        });
+
+        return jsonResponse(
+          {
+            ok: true,
+            booking: {
+              id: Number(insertRes?.meta?.last_row_id || 0),
+              name,
+              email,
+              topic,
+              meetingType,
+              meetingDate,
+              meetingSlot,
+              timezone: 'Asia/Kolkata',
+              visitorTimezone,
+              createdAt: new Date().toISOString(),
+            },
+            emailRelayed,
+          },
+          201,
+          corsHeaders
+        );
+      }
+
       if (request.method === 'GET' && url.pathname === '/api/inquiries') {
         if (!env.ADMIN_TOKEN) {
           return jsonResponse(
@@ -146,20 +315,27 @@ export default {
           );
         }
 
-        const inquiriesRes = await env.DB.prepare(
-          'SELECT id, name, email, opportunity_type, message, created_at FROM inquiries ORDER BY id DESC LIMIT ?'
-        )
-          .bind(50)
-          .all();
-
-        const statsRes = await env.DB.prepare(
-          'SELECT event_name, COUNT(*) as count FROM events GROUP BY event_name'
-        ).all();
+        const [inquiriesRes, meetingsRes, statsRes] = await Promise.all([
+          env.DB.prepare(
+            'SELECT id, name, email, opportunity_type, message, created_at FROM inquiries ORDER BY id DESC LIMIT ?'
+          )
+            .bind(50)
+            .all(),
+          env.DB.prepare(
+            'SELECT id, name, email, topic, meeting_type, meeting_date, meeting_slot, visitor_timezone, notes, status, created_at FROM meetings ORDER BY meeting_date ASC, meeting_slot ASC LIMIT ?'
+          )
+            .bind(50)
+            .all(),
+          env.DB.prepare(
+            'SELECT event_name, COUNT(*) as count FROM events GROUP BY event_name'
+          ).all(),
+        ]);
 
         return jsonResponse(
           {
             ok: true,
             inquiries: inquiriesRes?.results || [],
+            meetings: meetingsRes?.results || [],
             stats: statsRes?.results || [],
           },
           200,
