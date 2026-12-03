@@ -27,21 +27,6 @@ db.exec(`
     meta TEXT,
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
   );
-
-  CREATE TABLE IF NOT EXISTS meetings (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    name TEXT NOT NULL,
-    email TEXT NOT NULL,
-    topic TEXT NOT NULL,
-    meeting_type TEXT NOT NULL,
-    meeting_date TEXT NOT NULL,
-    meeting_slot TEXT NOT NULL,
-    visitor_timezone TEXT NOT NULL DEFAULT 'Asia/Kolkata',
-    notes TEXT NOT NULL DEFAULT '',
-    status TEXT NOT NULL DEFAULT 'confirmed',
-    created_at TEXT NOT NULL DEFAULT (datetime('now')),
-    UNIQUE(meeting_date, meeting_slot)
-  );
 `);
 
 const insertInquiryStmt = db.prepare(`
@@ -67,24 +52,6 @@ const countStatsStmt = db.prepare(`
   GROUP BY event_name
 `);
 
-const bookedSlotsByDateStmt = db.prepare(`
-  SELECT meeting_slot
-  FROM meetings
-  WHERE meeting_date = ? AND status != 'cancelled'
-`);
-
-const insertMeetingStmt = db.prepare(`
-  INSERT INTO meetings (name, email, topic, meeting_type, meeting_date, meeting_slot, visitor_timezone, notes)
-  VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-`);
-
-const listMeetingsStmt = db.prepare(`
-  SELECT id, name, email, topic, meeting_type, meeting_date, meeting_slot, visitor_timezone, notes, status, created_at
-  FROM meetings
-  ORDER BY meeting_date ASC, meeting_slot ASC
-  LIMIT ?
-`);
-
 export function saveInquiry({ name, email, opportunityType, message }) {
   const result = insertInquiryStmt.run(name, email, opportunityType, message);
   return {
@@ -95,48 +62,6 @@ export function saveInquiry({ name, email, opportunityType, message }) {
 
 export function getInquiries(limit = 50) {
   return listInquiriesStmt.all(limit);
-}
-
-export function getBookedMeetingSlots(meetingDate) {
-  return bookedSlotsByDateStmt.all(meetingDate).map((row) => row.meeting_slot);
-}
-
-export function saveMeeting({
-  name,
-  email,
-  topic,
-  meetingType,
-  meetingDate,
-  meetingSlot,
-  visitorTimezone,
-  notes,
-}) {
-  const result = insertMeetingStmt.run(
-    name,
-    email,
-    topic,
-    meetingType,
-    meetingDate,
-    meetingSlot,
-    visitorTimezone,
-    notes
-  );
-  return {
-    id: Number(result.lastInsertRowid),
-    name,
-    email,
-    topic,
-    meetingType,
-    meetingDate,
-    meetingSlot,
-    timezone: 'Asia/Kolkata',
-    visitorTimezone,
-    createdAt: new Date().toISOString(),
-  };
-}
-
-export function getMeetings(limit = 50) {
-  return listMeetingsStmt.all(limit);
 }
 
 export function trackEvent(eventName, meta = '') {

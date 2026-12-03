@@ -3,22 +3,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
 import cors from 'cors';
+import { saveInquiry, getInquiries, trackEvent, getEventStats } from './db.js';
 import {
-  saveInquiry,
-  getInquiries,
-  getBookedMeetingSlots,
-  saveMeeting,
-  getMeetings,
-  trackEvent,
-  getEventStats,
-} from './db.js';
-import {
-  MEETING_SLOTS,
-  isValidIsoDate,
   validateContactPayload,
-  validateMeetingPayload,
   relayContactToWeb3Forms,
-  relayToWeb3Forms,
   askGeminiWithFallback,
 } from '../shared/portfolioBackendCore.js';
 
@@ -73,56 +61,6 @@ app.post('/api/contact', async (req, res) => {
   });
 });
 
-app.get('/api/meetings/slots', (req, res) => {
-  const date = String(req.query.date || '').trim();
-  if (!isValidIsoDate(date)) {
-    return res.status(400).json({ ok: false, error: 'Query param date=YYYY-MM-DD is required.' });
-  }
-
-  return res.json({
-    ok: true,
-    date,
-    timezone: 'Asia/Kolkata',
-    allSlots: MEETING_SLOTS,
-    bookedSlots: getBookedMeetingSlots(date),
-  });
-});
-
-app.post('/api/meetings', async (req, res) => {
-  const validation = validateMeetingPayload(req.body);
-  if (!validation.ok) {
-    return res.status(400).json({ ok: false, error: validation.error });
-  }
-
-  let booking;
-  try {
-    booking = saveMeeting(validation.normalized);
-  } catch (err) {
-    if (String(err?.message || '').includes('UNIQUE constraint failed')) {
-      return res.status(409).json({
-        ok: false,
-        error: 'That time slot is already booked. Please choose another time.',
-      });
-    }
-    throw err;
-  }
-
-  trackEvent('meeting_booked', `${booking.meetingDate} ${booking.meetingSlot} IST`);
-  const emailRelayed = await relayToWeb3Forms({
-    web3formsKey: WEB3FORMS_KEY,
-    subject: `[AKSHAY.DEV] 1:1 Meeting Booked (${booking.meetingDate} ${booking.meetingSlot} IST) — ${booking.name}`,
-    name: booking.name,
-    email: booking.email,
-    message: `Type: ${booking.meetingType}\nTopic: ${booking.topic}\nDate: ${booking.meetingDate} ${booking.meetingSlot} IST\nVisitor TZ: ${booking.visitorTimezone}\nNotes: ${booking.notes || 'None'}`,
-  });
-
-  return res.status(201).json({
-    ok: true,
-    booking,
-    emailRelayed,
-  });
-});
-
 app.get('/api/inquiries', (req, res) => {
   if (!ADMIN_TOKEN) {
     return res.status(403).json({
@@ -139,7 +77,6 @@ app.get('/api/inquiries', (req, res) => {
   return res.json({
     ok: true,
     inquiries: getInquiries(50),
-    meetings: getMeetings(50),
     stats: getEventStats(),
   });
 });

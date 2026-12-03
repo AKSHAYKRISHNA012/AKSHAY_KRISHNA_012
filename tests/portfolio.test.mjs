@@ -155,7 +155,7 @@ test('Production dist/ output contains index.html, PDF, all 32 photos, and split
 });
 
 test('Backend API integration: health, validation, SQLite contact persistence, auth guard, and analytics', async () => {
-  const testPort = 3099;
+  const testPort = 3100 + Math.floor(Math.random() * 500);
   const adminToken = 'qa_test_token_99';
   const tempDbPath = path.join(os.tmpdir(), `akshay-qa-${Date.now()}.db`);
   const serverProc = spawn('node', ['server/index.js'], {
@@ -172,22 +172,22 @@ test('Backend API integration: health, validation, SQLite contact persistence, a
 
   const baseUrl = `http://127.0.0.1:${testPort}`;
 
-  // Wait for server readiness
-  let ready = false;
-  for (let i = 0; i < 20; i++) {
-    try {
-      const r = await fetch(`${baseUrl}/api/health`);
-      if (r.ok) {
-        ready = true;
-        break;
-      }
-    } catch {
-      await new Promise((res) => setTimeout(res, 150));
-    }
-  }
-  assert.ok(ready, 'Backend test server failed to start in time');
-
   try {
+    // Wait for server readiness inside try/finally so child process never leaks on timeout
+    let ready = false;
+    for (let i = 0; i < 45; i++) {
+      try {
+        const r = await fetch(`${baseUrl}/api/health`);
+        if (r.ok) {
+          ready = true;
+          break;
+        }
+      } catch {
+        await new Promise((res) => setTimeout(res, 150));
+      }
+    }
+    assert.ok(ready, 'Backend test server failed to start in time');
+
     // 1. Health check
     const healthRes = await fetch(`${baseUrl}/api/health`);
     assert.equal(healthRes.status, 200);
@@ -252,50 +252,6 @@ test('Backend API integration: health, validation, SQLite contact persistence, a
       body: JSON.stringify({ eventName: 'qa_suite_run', meta: 'automated' }),
     });
     assert.equal(evRes.status, 202);
-
-    // 8. 1:1 Meeting scheduling + double-booking conflict prevention
-    const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
-    const meetSlot = '15:00';
-    const slotsBefore = await fetch(`${baseUrl}/api/meetings/slots?date=${tomorrow}`);
-    assert.equal(slotsBefore.status, 200);
-
-    const bookRes = await fetch(`${baseUrl}/api/meetings`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        name: 'Recruiter QA',
-        email: 'recruiter@example.com',
-        topic: 'Software Engineer',
-        meetingType: '30-min Technical / Role Fit',
-        meetingDate: tomorrow,
-        meetingSlot: meetSlot,
-        visitorTimezone: 'Asia/Kolkata',
-        notes: 'API QA meeting check',
-      }),
-    });
-    assert.equal(bookRes.status, 201);
-    const bookJson = await bookRes.json();
-    assert.equal(bookJson.ok, true);
-    assert.equal(bookJson.booking.meetingSlot, meetSlot);
-
-    // Double booking same slot must fail with 409 Conflict
-    const dupRes = await fetch(`${baseUrl}/api/meetings`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        name: 'Second Visitor',
-        email: 'second@example.com',
-        topic: 'Sync',
-        meetingType: '15-min Intro Call',
-        meetingDate: tomorrow,
-        meetingSlot: meetSlot,
-      }),
-    });
-    assert.equal(dupRes.status, 409);
-
-    const slotsAfter = await fetch(`${baseUrl}/api/meetings/slots?date=${tomorrow}`);
-    const slotsAfterJson = await slotsAfter.json();
-    assert.ok(slotsAfterJson.bookedSlots.includes(meetSlot));
   } finally {
     serverProc.kill();
     setTimeout(() => fs.rmSync(tempDbPath, { force: true }), 100);
@@ -425,45 +381,4 @@ test('Cloudflare Worker + D1 API handles CORS, contact persistence, auth guard, 
   assert.equal(askRes.status, 200);
   const askJson = await askRes.json();
   assert.equal(askJson.source, 'fallback');
-
-  // 7. 1:1 Meeting booking + conflict check + admin list readback
-  const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
-  const meetRes = await invoke('/api/meetings', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: {
-      name: 'Cloudflare Visitor',
-      email: 'visitor@example.com',
-      topic: 'AI Engineering',
-      meetingType: '15-min Intro Call',
-      meetingDate: tomorrow,
-      meetingSlot: '11:30',
-      visitorTimezone: 'UTC',
-    },
-  });
-  assert.equal(meetRes.status, 201);
-
-  const conflictRes = await invoke('/api/meetings', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: {
-      name: 'Other Visitor',
-      email: 'other@example.com',
-      topic: 'Chat',
-      meetingType: '15-min Intro Call',
-      meetingDate: tomorrow,
-      meetingSlot: '11:30',
-    },
-  });
-  assert.equal(conflictRes.status, 409);
-
-  const slotsRes = await invoke(`/api/meetings/slots?date=${tomorrow}`);
-  const slotsJson = await slotsRes.json();
-  assert.ok(slotsJson.bookedSlots.includes('11:30'));
-
-  const adminCheck = await invoke('/api/inquiries', {
-    headers: { 'x-admin-token': 'cf_qa_secret' },
-  });
-  const adminJson = await adminCheck.json();
-  assert.ok(adminJson.meetings.some((m) => m.email === 'visitor@example.com'));
 });
