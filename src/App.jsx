@@ -17,7 +17,26 @@ import PhotoLightbox from './components/PhotoLightbox';
 import DeveloperTerminal from './components/DeveloperTerminal';
 import QrCardModal from './components/QrCardModal';
 import OrbitStoryModal from './components/OrbitStoryModal';
-import { PROFILE, GALLERY_PHOTOS, CHAPTERS, RECRUITER_LENSES } from './data/portfolioData';
+import TechHudBar from './components/TechHudBar';
+import StandardSummaryBar from './components/StandardSummaryBar';
+import { PROFILE, GALLERY_PHOTOS, CHAPTERS, RECRUITER_LENSES, PROJECTS } from './data/portfolioData';
+
+const VALID_MODES = ['creative', 'standard', 'technology'];
+
+function getInitialViewMode() {
+  if (typeof window === 'undefined') return 'creative';
+  const params = new URLSearchParams(window.location.search);
+  const queryMode = params.get('mode')?.toLowerCase();
+  if (queryMode === 'techno') return 'technology';
+  if (queryMode && VALID_MODES.includes(queryMode)) return queryMode;
+
+  const hashMode = window.location.hash.replace('#', '').toLowerCase();
+  if (hashMode === 'techno') return 'technology';
+  if (VALID_MODES.includes(hashMode)) return hashMode;
+
+  const saved = window.localStorage.getItem('akshay_view_mode');
+  return saved && VALID_MODES.includes(saved) ? saved : 'creative';
+}
 
 const OBSERVED_SECTIONS = [
   'hero',
@@ -48,6 +67,7 @@ export default function App() {
     if (typeof window === 'undefined') return 'dark';
     return window.localStorage.getItem('akshay_theme') || 'dark';
   });
+  const [viewMode, setViewMode] = useState(getInitialViewMode);
   const [resumeOpen, setResumeOpen] = useState(
     () => typeof window !== 'undefined' && window.location.hash === '#resume'
   );
@@ -59,7 +79,7 @@ export default function App() {
     }, 3400);
   }, []);
 
-  // Sync Dark / Light editorial theme on <html>
+  // Sync Dark / Light editorial theme and Experience Mode on <html>
   useEffect(() => {
     const root = document.documentElement;
     if (theme === 'light') {
@@ -71,6 +91,28 @@ export default function App() {
     }
     window.localStorage.setItem('akshay_theme', theme);
   }, [theme]);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.remove('mode-creative', 'mode-standard', 'mode-technology');
+    root.classList.add(`mode-${viewMode}`);
+    window.localStorage.setItem('akshay_view_mode', viewMode);
+  }, [viewMode]);
+
+  const handleChangeViewMode = useCallback(
+    (nextMode) => {
+      if (!VALID_MODES.includes(nextMode)) return;
+      setViewMode(nextMode);
+      const label =
+        nextMode === 'technology'
+          ? 'Technology HUD'
+          : nextMode === 'standard'
+          ? 'Standard Executive'
+          : 'Creative Storytelling';
+      showToast(`Switched to ${label} view`);
+    },
+    [showToast]
+  );
 
   const handleToggleTheme = useCallback(() => {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
@@ -153,13 +195,20 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [activeSection, paletteOpen, terminalOpen, resumeOpen, qrOpen, orbitOpen, selectedProject, lightboxIndex]);
 
-  // Support #resume and #orbit hash navigation
+  // Support #resume, #orbit, and mode hashes (#creative, #standard, #technology, #techno)
   useEffect(() => {
     const onHashChange = () => {
-      if (window.location.hash === '#resume') {
+      const h = window.location.hash.toLowerCase();
+      if (h === '#resume') {
         setResumeOpen(true);
-      } else if (window.location.hash === '#orbit') {
+      } else if (h === '#orbit') {
         setOrbitOpen(true);
+      } else if (h === '#creative') {
+        setViewMode('creative');
+      } else if (h === '#standard') {
+        setViewMode('standard');
+      } else if (h === '#technology' || h === '#techno') {
+        setViewMode('technology');
       }
     };
     window.addEventListener('hashchange', onHashChange);
@@ -257,8 +306,30 @@ export default function App() {
         onOpenTerminal={() => setTerminalOpen(true)}
         theme={theme}
         onToggleTheme={handleToggleTheme}
+        viewMode={viewMode}
+        onChangeViewMode={handleChangeViewMode}
       />
       <ChapterRail activeSection={activeSection} />
+
+      {viewMode === 'technology' && (
+        <TechHudBar
+          onOpenTerminal={() => setTerminalOpen(true)}
+          onOpenSmartWipe={() =>
+            setSelectedProject(PROJECTS.find((p) => p.id === 'smart-wipe') || null)
+          }
+          onOpenSeoLab={() =>
+            setSelectedProject(PROJECTS.find((p) => p.id === 'seo-intelligence') || null)
+          }
+          onSwitchMode={handleChangeViewMode}
+        />
+      )}
+
+      {viewMode === 'standard' && (
+        <StandardSummaryBar
+          onOpenOrbit={() => setOrbitOpen(true)}
+          onDownloadResume={() => handleDownloadResume(false)}
+        />
+      )}
 
       <main className="no-print">
         <HeroSection
@@ -267,6 +338,7 @@ export default function App() {
           onOpenPhoto={handleOpenPhoto}
           onCopyPitch={handleCopyPitch}
           onOpenOrbit={() => setOrbitOpen(true)}
+          viewMode={viewMode}
         />
         <OriginSection
           onOpenPhoto={handleOpenPhoto}
@@ -321,6 +393,7 @@ export default function App() {
         onOpenTerminal={() => setTerminalOpen(true)}
         onOpenQrCard={() => setQrOpen(true)}
         onOpenOrbit={() => setOrbitOpen(true)}
+        onChangeViewMode={handleChangeViewMode}
         onSelectProject={setSelectedProject}
         onChangeLens={setActiveLens}
       />

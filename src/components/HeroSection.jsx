@@ -23,6 +23,7 @@ export default function HeroSection({
   onOpenPhoto,
   onCopyPitch,
   onOpenOrbit,
+  viewMode,
 }) {
   const currentLens =
     RECRUITER_LENSES.find((l) => l.id === activeLens) || RECRUITER_LENSES[0];
@@ -30,17 +31,25 @@ export default function HeroSection({
   return (
     <section
       id="hero"
-      className="relative min-h-screen flex flex-col justify-center pt-24 pb-16 sm:pt-28 sm:pb-20 overflow-hidden"
+      className={`relative flex flex-col justify-center overflow-hidden ${
+        viewMode === 'creative'
+          ? 'min-h-screen pt-24 pb-16 sm:pt-28 sm:pb-20'
+          : 'pt-12 pb-14 sm:pt-16 sm:pb-16'
+      }`}
     >
-      {/* Ambient radial lighting */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[780px] h-[420px] rounded-full bg-cyan-500/12 blur-[130px]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute bottom-10 right-0 w-[440px] h-[340px] rounded-full bg-amber-500/10 blur-[130px]"
-      />
+      {/* Ambient radial lighting (Creative & Technology modes) */}
+      {viewMode !== 'standard' && (
+        <>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[780px] h-[420px] rounded-full bg-cyan-500/12 blur-[130px]"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-10 right-0 w-[440px] h-[340px] rounded-full bg-amber-500/10 blur-[130px]"
+          />
+        </>
+      )}
 
       <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
         {/* Chapter Tag + Availability */}
@@ -51,7 +60,11 @@ export default function HeroSection({
           className="flex flex-wrap items-center gap-3 mb-7"
         >
           <span className="font-mono text-xs tracking-widest uppercase text-cyan-400/90 bg-cyan-500/10 border border-cyan-500/25 px-3 py-1 rounded-full">
-            Chapter 00 • The Hook
+            {viewMode === 'technology'
+              ? 'SYS://CHAPTER_00 • INIT'
+              : viewMode === 'standard'
+              ? 'Executive Profile'
+              : 'Chapter 00 • The Hook'}
           </span>
 
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-xs sm:text-sm text-slate-200">

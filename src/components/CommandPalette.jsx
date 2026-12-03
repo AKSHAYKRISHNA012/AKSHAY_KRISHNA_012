@@ -28,6 +28,7 @@ export default function CommandPalette({
   onOpenTerminal,
   onOpenQrCard,
   onOpenOrbit,
+  onChangeViewMode,
   onSelectProject,
   onChangeLens,
 }) {
@@ -59,6 +60,30 @@ export default function CommandPalette({
         hint: 'Clipboard',
         icon: Copy,
         run: () => onCopyEmail(),
+      },
+      {
+        id: 'mode-creative',
+        group: 'Experience Mode',
+        label: 'Switch View: Creative (Storytelling & Visual)',
+        hint: 'Creative',
+        icon: Sparkles,
+        run: () => onChangeViewMode('creative'),
+      },
+      {
+        id: 'mode-standard',
+        group: 'Experience Mode',
+        label: 'Switch View: Standard (Executive / Clean)',
+        hint: 'Standard',
+        icon: FileText,
+        run: () => onChangeViewMode('standard'),
+      },
+      {
+        id: 'mode-technology',
+        group: 'Experience Mode',
+        label: 'Switch View: Technology (Developer HUD)',
+        hint: 'Techno',
+        icon: Terminal,
+        run: () => onChangeViewMode('technology'),
       },
       {
         id: 'act-orbit',
@@ -162,7 +187,7 @@ export default function CommandPalette({
         item.group.toLowerCase().includes(q) ||
         item.hint.toLowerCase().includes(q)
     );
-  }, [query, onDownloadResume, onOpenResumePreview, onCopyEmail, onCopyPitch, onOpenTerminal, onOpenQrCard, onOpenOrbit, onSelectProject, onChangeLens]);
+  }, [query, onDownloadResume, onOpenResumePreview, onCopyEmail, onCopyPitch, onOpenTerminal, onOpenQrCard, onOpenOrbit, onChangeViewMode, onSelectProject, onChangeLens]);
 
   useEffect(() => {
     setSelectedIndex(0);
