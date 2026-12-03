@@ -86,21 +86,10 @@ export default function CommandPalette({
         run: () => onChangeViewMode('technology'),
       },
       {
-        id: 'act-book-meeting',
-        group: 'Quick Actions',
-        label: 'Book a 1:1 Meeting with Akshay (Live Slots + .ics)',
-        hint: '#book',
-        icon: Calendar,
-        run: () => {
-          window.dispatchEvent(new CustomEvent('akshay:open-booking'));
-          document.getElementById('connect')?.scrollIntoView({ behavior: 'smooth' });
-        },
-      },
-      {
         id: 'act-calendly',
         group: 'Quick Actions',
-        label: 'Open Calendly 1:1 Meeting Link',
-        hint: 'External',
+        label: 'Book a 1:1 Meeting on Calendly',
+        hint: 'Calendly',
         icon: Calendar,
         run: () => window.open(PROFILE.calendlyUrl, '_blank', 'noopener,noreferrer'),
       },

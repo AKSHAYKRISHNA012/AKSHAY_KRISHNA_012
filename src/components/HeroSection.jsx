@@ -129,17 +129,15 @@ export default function HeroSection({
                 <span>My Orbit Story</span>
               </button>
 
-              <button
-                type="button"
-                onClick={() => {
-                  window.dispatchEvent(new CustomEvent('akshay:open-booking'));
-                  document.getElementById('connect')?.scrollIntoView({ behavior: 'smooth' });
-                }}
-                className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl font-semibold text-sm text-amber-200 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-400/35 transition-all cursor-pointer"
+              <a
+                href={PROFILE.calendlyUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl font-semibold text-sm text-amber-200 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-400/35 transition-all"
               >
                 <Calendar className="w-4 h-4 text-amber-400" />
                 <span>Book 1:1 Meeting</span>
-              </button>
+              </a>
             </div>
           </motion.div>
 

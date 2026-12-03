@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   Mail,
@@ -19,7 +19,6 @@ import {
 } from 'lucide-react';
 import { PROFILE, TARGET_ROLES } from '../data/portfolioData';
 import RoleFitMatcher from './RoleFitMatcher';
-import MeetingScheduler from './MeetingScheduler';
 
 export default function ContactSection({
   onDownloadResume,
@@ -30,9 +29,6 @@ export default function ContactSection({
   onCopyBrief,
 }) {
   const [selectedRole, setSelectedRole] = useState(TARGET_ROLES[0]);
-  const [activeTab, setActiveTab] = useState(() =>
-    typeof window !== 'undefined' && window.location.hash === '#book' ? 'book' : 'message'
-  );
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -43,19 +39,6 @@ export default function ContactSection({
   const [submitted, setSubmitted] = useState(false);
   const [deliveryMode, setDeliveryMode] = useState('local');
   const [submitError, setSubmitError] = useState('');
-
-  useEffect(() => {
-    const onOpenBooking = () => setActiveTab('book');
-    const onHash = () => {
-      if (window.location.hash === '#book') setActiveTab('book');
-    };
-    window.addEventListener('akshay:open-booking', onOpenBooking);
-    window.addEventListener('hashchange', onHash);
-    return () => {
-      window.removeEventListener('akshay:open-booking', onOpenBooking);
-      window.removeEventListener('hashchange', onHash);
-    };
-  }, []);
 
   const handleRolePillClick = (role) => {
     setSelectedRole(role);
@@ -375,7 +358,7 @@ export default function ContactSection({
             </div>
           </motion.div>
 
-          {/* Right Column: Interactive Contact Form & 1:1 Meeting Scheduler */}
+          {/* Right Column: Interactive Contact Form */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -384,37 +367,7 @@ export default function ContactSection({
             className="lg:col-span-7"
           >
             <div className="glass-card rounded-2xl p-6 sm:p-8 h-full">
-              {/* Mode Tabs: Book 1:1 vs Direct Message */}
-              <div className="flex flex-wrap items-center gap-2 p-1.5 rounded-xl bg-white/[0.03] border border-white/10 mb-6">
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('book')}
-                  className={`flex-1 min-w-[150px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
-                    activeTab === 'book'
-                      ? 'bg-gradient-to-r from-amber-400 to-amber-300 text-slate-950 shadow-sm'
-                      : 'text-slate-300 hover:text-white hover:bg-white/[0.04]'
-                  }`}
-                >
-                  <Calendar className="w-4 h-4" />
-                  <span>Book 1:1 Meeting</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('message')}
-                  className={`flex-1 min-w-[150px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
-                    activeTab === 'message'
-                      ? 'bg-gradient-to-r from-cyan-400 to-cyan-300 text-slate-950 shadow-sm'
-                      : 'text-slate-300 hover:text-white hover:bg-white/[0.04]'
-                  }`}
-                >
-                  <Send className="w-4 h-4" />
-                  <span>Send Direct Message</span>
-                </button>
-              </div>
-
-              {activeTab === 'book' ? (
-                <MeetingScheduler defaultTopic={formData.opportunityType} />
-              ) : submitted ? (
+              {submitted ? (
                 <div className="h-full flex flex-col items-center justify-center text-center py-8">
                   <div className="w-14 h-14 rounded-2xl bg-emerald-500/15 border border-emerald-400/35 flex items-center justify-center text-emerald-300 mb-5">
                     <Sparkles className="w-7 h-7" />

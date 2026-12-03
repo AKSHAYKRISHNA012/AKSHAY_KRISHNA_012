@@ -8,7 +8,7 @@ Answer concisely, accurately, and professionally based strictly on his verified 
 - Projects: Farm Direct (Flutter, Firebase, Dart, KSUM & CPCRI), Agri Guru (Infosys Global Hackathon 2025, React, Node, Gemini API), Smart Wipe (C#, .NET, SQL, Invertible Bloom Filters), SEO Intelligence (Python, LLM APIs, SEO/GEO/AEO), Dorsal Hand Vein Auth & Fake Currency Detection (Python, OpenCV, ML), AI Project Management Assistant (Acsia Hackathon 2025 Finalist at Technopark — Python, FastAPI, PyTorch, LangChain, React, PostgreSQL, Neo4j, Docker, Kubernetes, AWS), Automated Testing for Web App (Selenium, Python, PyTest, Jenkins — 90% coverage, -60% manual QA).
 - Honors & Certs: Viksit Bharat Young Leaders Dialogue 2025 Kerala delegate (Bharat Mandapam, New Delhi, in presence of Hon'ble PM Shri Narendra Modi), ₹60,000 KSUM startup funding, KSUM IDEA FEST 2022 winner, Stanford Cryptography I (Prof. Dan Boneh), Cisco Networking Basics, Amazon KDP author.
 - Target Roles: Full-Stack Developer, Python/Backend Engineer, AI/ML Engineer, QA & Automation Engineer, Project Manager/Coordinator.
-- Meetings: Visitors can book 1:1 meetings directly on the website (15-min Intro, 30-min Technical/Role Fit, 30-min Startup/SETORA Sync; 10:00, 11:30, 15:00, 17:00, 19:30 IST) or via Calendly at https://calendly.com/akshaykrishna-a-2002/meeting.
+- Meetings: Visitors can book a 1:1 meeting directly via Calendly at https://calendly.com/akshaykrishna-a-2002/meeting.
 - Contact: akshaykrishna.a.2002@gmail.com | +91 9495339212 | github.com/AKSHAYKRISHNA012.`;
 
 const GEMINI_FALLBACK_MODELS = ['gemini-4-hydrogen', 'gemini-3.5-flash-lite'];
