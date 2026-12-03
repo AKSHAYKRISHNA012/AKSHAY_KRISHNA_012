@@ -16,6 +16,10 @@ import {
   Loader2,
   QrCode,
   Calendar,
+  Video,
+  Clock,
+  Globe,
+  ChevronDown,
 } from 'lucide-react';
 import { PROFILE, TARGET_ROLES } from '../data/portfolioData';
 import RoleFitMatcher from './RoleFitMatcher';
@@ -29,6 +33,7 @@ export default function ContactSection({
   onCopyBrief,
 }) {
   const [selectedRole, setSelectedRole] = useState(TARGET_ROLES[0]);
+  const [showCalendlyEmbed, setShowCalendlyEmbed] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -185,6 +190,84 @@ export default function ContactSection({
             })}
           </div>
         </div>
+
+        {/* Featured 1:1 Meeting Spotlight Banner (Calendly) */}
+        {PROFILE.calendlyUrl && (
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-60px' }}
+            transition={{ duration: 0.45 }}
+            className="mb-10 rounded-2xl border border-amber-400/35 bg-gradient-to-br from-amber-500/[0.11] via-[#0B1120] to-cyan-500/[0.08] p-6 sm:p-7 shadow-xl shadow-amber-500/5"
+          >
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+              <div className="space-y-3 max-w-2xl">
+                <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-widest px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/35 text-amber-300">
+                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                  <span>Live Calendar • Calendly Sync</span>
+                </div>
+                <h3 className="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight flex items-center gap-2.5">
+                  <Video className="w-6 h-6 text-amber-400 shrink-0" />
+                  <span>Book a 1:1 Video Meeting with Akshay</span>
+                </h3>
+                <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
+                  Pick a time directly on my calendar for software/AI engineering interviews,
+                  technical architecture walkthroughs, or startup &amp; SETORA collaborations.
+                </p>
+                <div className="flex flex-wrap gap-2 pt-1 font-mono text-[11px] text-slate-300">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/[0.05] border border-white/10">
+                    <Clock className="w-3.5 h-3.5 text-amber-300" />
+                    <span>Instant Confirmation</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/[0.05] border border-white/10">
+                    <Globe className="w-3.5 h-3.5 text-cyan-300" />
+                    <span>Auto Local Timezone</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/[0.05] border border-white/10">
+                    <Video className="w-3.5 h-3.5 text-emerald-300" />
+                    <span>Calendar &amp; Meet Link</span>
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex flex-col sm:flex-row lg:flex-col gap-3 shrink-0">
+                <a
+                  href={PROFILE.calendlyUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-xl font-semibold text-sm sm:text-base text-slate-950 bg-gradient-to-r from-amber-400 to-amber-300 hover:from-amber-300 hover:to-amber-200 shadow-lg shadow-amber-500/25 transition-all"
+                >
+                  <Calendar className="w-4 h-4" />
+                  <span>Book 1:1 on Calendly</span>
+                  <ArrowUpRight className="w-4 h-4" />
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setShowCalendlyEmbed((v) => !v)}
+                  className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-medium text-xs sm:text-sm text-cyan-200 bg-white/[0.05] hover:bg-white/[0.1] border border-white/15 transition-all cursor-pointer"
+                >
+                  <span>{showCalendlyEmbed ? 'Hide Inline Calendar' : 'Open Calendar Inline'}</span>
+                  <ChevronDown
+                    className={`w-4 h-4 transition-transform ${showCalendlyEmbed ? 'rotate-180' : ''}`}
+                  />
+                </button>
+              </div>
+            </div>
+
+            {showCalendlyEmbed && (
+              <div className="mt-6 pt-6 border-t border-white/10">
+                <div className="rounded-xl overflow-hidden border border-white/15 bg-[#070B14]">
+                  <iframe
+                    title="Book 1:1 Meeting with Akshay Krishna A on Calendly"
+                    src={`${PROFILE.calendlyUrl}?hide_gdpr_banner=1&background_color=070b14&text_color=e2e8f0&primary_color=fbbf24`}
+                    className="w-full h-[640px] border-0"
+                    loading="lazy"
+                  />
+                </div>
+              </div>
+            )}
+          </motion.div>
+        )}
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           {/* Left Column: Direct Contact & Links */}

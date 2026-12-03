@@ -15,6 +15,7 @@ import {
   BadgeCheck,
   Copy,
   Check,
+  Calendar,
 } from 'lucide-react';
 import {
   PROFILE,
@@ -134,6 +135,18 @@ export default function StandardView({
                 <Orbit className="w-3.5 h-3.5 text-amber-600" />
                 <span>Orbit Story</span>
               </button>
+              {PROFILE.calendlyUrl && (
+                <a
+                  href={PROFILE.calendlyUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="col-span-2 inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold shadow-xs transition-colors"
+                >
+                  <Calendar className="w-3.5 h-3.5" />
+                  <span>Book 1:1 Call on Calendly</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+              )}
             </div>
 
             {/* Direct Info */}

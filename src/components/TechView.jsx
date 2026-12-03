@@ -10,6 +10,7 @@ import {
   FileDown,
   Github,
   Orbit,
+  Calendar,
 } from 'lucide-react';
 import {
   PROFILE,
@@ -66,6 +67,17 @@ export default function TechView({
           </div>
 
           <div className="flex flex-wrap items-center gap-2 text-xs">
+            {PROFILE.calendlyUrl && (
+              <a
+                href={PROFILE.calendlyUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold transition-colors"
+              >
+                <Calendar className="w-3.5 h-3.5" />
+                <span>Book 1:1</span>
+              </a>
+            )}
             <button
               type="button"
               onClick={onOpenTerminal}
