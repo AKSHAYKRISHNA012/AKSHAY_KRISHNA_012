@@ -10,6 +10,10 @@ dist/
 .env
 .env.local
 .env.*.local
+.dev.vars
+
+# Cloudflare build output
+.cloudflare/
 
 # Logs & OS files
 npm-debug.log*
