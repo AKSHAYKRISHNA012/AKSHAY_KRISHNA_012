@@ -25,7 +25,7 @@ export const PROFILE = {
     (typeof window !== 'undefined' &&
     (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
       ? ''
-      : null),
+      : 'https://akshay-portfolio-api.akshaykrishna-a-2002.workers.dev'),
 };
 
 export const PROOF_METRICS = [
