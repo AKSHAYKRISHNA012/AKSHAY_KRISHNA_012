@@ -15,6 +15,7 @@ import { PROFILE, GALLERY_PHOTOS, CHAPTERS } from './data/portfolioData';
 // Code-split distinct UI modes and heavy modals
 const StandardView = lazy(() => import('./components/StandardView'));
 const TechView = lazy(() => import('./components/TechView'));
+const JourneyMapSection = lazy(() => import('./components/JourneyMapSection'));
 const ProjectModal = lazy(() => import('./components/ProjectModal'));
 const ResumeModal = lazy(() => import('./components/ResumeModal'));
 const CommandPalette = lazy(() => import('./components/CommandPalette'));
@@ -346,6 +347,7 @@ export default function App() {
                 viewMode={viewMode}
               />
               <OriginSection onOpenOrbit={() => setOrbitOpen(true)} />
+              <JourneyMapSection onOpenPhoto={handleOpenPhoto} />
               <ExperienceSection />
               <BuildsSection
                 selectedProject={selectedProject}

@@ -126,6 +126,14 @@ export default function CommandPalette({
         run: () => onCopyPitch(),
       },
       {
+        id: 'act-journey-map',
+        group: 'Quick Actions',
+        label: 'Open Kerala → New Delhi Journey Map (AI Voice Tour)',
+        hint: '#journey-map',
+        icon: Sparkles,
+        run: () => document.getElementById('journey-map')?.scrollIntoView({ behavior: 'smooth' }),
+      },
+      {
         id: 'act-gallery',
         group: 'Quick Actions',
         label: 'Jump to Photo Gallery (Summits, Awards & Press)',

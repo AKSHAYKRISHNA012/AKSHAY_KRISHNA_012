@@ -87,6 +87,18 @@ test('All 32 gallery photos, orbit photoIds, and project previewImages exist wit
     }
   }
 
+  assert.equal(data.JOURNEY_STOPS.length, 6, 'Expected 6 Journey Map stops');
+  checkUniqueIds(data.JOURNEY_STOPS, 'JOURNEY_STOPS');
+  for (const stop of data.JOURNEY_STOPS) {
+    assert.ok(
+      photoIds.has(stop.photoId),
+      `Journey stop "${stop.id}" references missing photoId "${stop.photoId}"`
+    );
+    const audioPath = path.join(rootDir, 'public', stop.audioSrc.replace(/^\/+/, ''));
+    assert.ok(fs.existsSync(audioPath), `Missing AI voice audio file: ${stop.audioSrc}`);
+    assert.ok(fs.statSync(audioPath).size > 10000, `AI voice audio too small: ${stop.audioSrc}`);
+  }
+
   for (const project of data.PROJECTS) {
     if (project.previewImage) {
       const filePath = path.join(rootDir, 'public', project.previewImage.replace(/^\/+/, ''));
@@ -124,6 +136,8 @@ test('Production dist/ output contains index.html, PDF, all 32 photos, and split
   );
   const distPhotos = fs.readdirSync(path.join(distDir, 'photos'));
   assert.equal(distPhotos.length, 32, 'dist/photos should contain 32 photos');
+  const distAudio = fs.readdirSync(path.join(distDir, 'audio'));
+  assert.equal(distAudio.length, 6, 'dist/audio should contain 6 Gemini TTS clips');
 
   const assets = fs.readdirSync(path.join(distDir, 'assets'));
   assert.ok(
