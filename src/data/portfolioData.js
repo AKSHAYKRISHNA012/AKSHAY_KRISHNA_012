@@ -53,7 +53,7 @@ export const RECRUITER_LENSES = [
     shortLabel: 'Product / PM',
     accent: 'amber',
     pitch:
-      'Proven technical coordinator—Co-Founder at SETORA, Placement Coordinator at LMCST, and IEEEXtreme Kerala Co-Lead across 80+ branches.',
+      'Proven technical coordinator—Founder & CEO at SETORA, Placement Coordinator at LMCST, and IEEEXtreme Kerala Co-Lead across 80+ branches.',
     focusAreas: ['Agile Coordination', '80+ Branch Ops (IEEE)', 'Recruiter & Stakeholder Liaison', 'Product Architecture'],
     featuredProjects: ['ai-pm-assistant', 'farm-direct', 'seo-intelligence'],
   },
@@ -197,7 +197,7 @@ export const LEADERSHIP_TIMELINE = [
 export const EXPERIENCES = [
   {
     id: 'setora',
-    role: 'Co-Founder & Director',
+    role: 'Founder & CEO (Co-Founder & Director)',
     company: 'SETORA Private Limited',
     location: 'Thiruvananthapuram',
     period: '2026 – Present',

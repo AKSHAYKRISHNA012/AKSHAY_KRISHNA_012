@@ -18,7 +18,7 @@ export default function QrCardModal({ isOpen, onClose, onVcfDownloaded }) {
         'N:A;Akshay;Krishna;;',
         `FN:${PROFILE.name}`,
         'ORG:SETORA Private Limited',
-        'TITLE:Co-Founder & Director | Full-Stack & AI Engineer',
+        'TITLE:Founder & CEO (Director) | Full-Stack & AI Engineer',
         'TEL;TYPE=CELL:+919495339212',
         `EMAIL;TYPE=INTERNET:${PROFILE.email}`,
         `URL:${LIVE_SITE_URL}`,

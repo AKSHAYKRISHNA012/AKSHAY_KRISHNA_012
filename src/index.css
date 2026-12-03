@@ -28,7 +28,7 @@
   }
 }
 
-/* Custom subtle grid backdrop */
+/* Custom subtle grid backdrop (Creative default) */
 .bg-engineering-grid {
   background-size: 48px 48px;
   background-image:
@@ -65,6 +65,7 @@
 html.mode-technology,
 html.mode-technology body {
   background-color: #05080F !important;
+  color: #F8FAFC !important;
 }
 
 html.mode-technology .bg-engineering-grid {
@@ -91,10 +92,7 @@ html.mode-technology .glass-card-interactive {
 
 /* =========================================================
    MODE: STANDARD (Clean Executive / Corporate Editorial)
-   AND DAYLIGHT THEME (html.light)
    ========================================================= */
-html.light,
-html.light body,
 html.mode-standard,
 html.mode-standard body {
   background-color: #F8FAFC !important;
@@ -106,15 +104,6 @@ html.mode-standard .bg-engineering-grid {
   background-image: none !important;
 }
 
-html.light:not(.mode-standard) .bg-engineering-grid {
-  background-color: #F8FAFC !important;
-  background-image:
-    linear-gradient(to right, rgba(15, 23, 42, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
-}
-
-html.light .glass-card,
-html.light .glass-card-interactive,
 html.mode-standard .glass-card,
 html.mode-standard .glass-card-interactive {
   background: #FFFFFF !important;
@@ -123,69 +112,50 @@ html.mode-standard .glass-card-interactive {
   backdrop-filter: none !important;
 }
 
-html.light header,
 html.mode-standard header {
   background-color: rgba(255, 255, 255, 0.94) !important;
   border-color: rgba(15, 23, 42, 0.08) !important;
 }
 
-html.light footer,
 html.mode-standard footer {
   background-color: #F1F5F9 !important;
   border-color: rgba(15, 23, 42, 0.1) !important;
 }
 
-html.light .text-white,
 html.mode-standard .text-white {
   color: #0F172A !important;
 }
 
-html.light .text-slate-100,
-html.light .text-slate-200,
 html.mode-standard .text-slate-100,
 html.mode-standard .text-slate-200 {
   color: #1E293B !important;
 }
 
-html.light .text-slate-300,
 html.mode-standard .text-slate-300 {
   color: #334155 !important;
 }
 
-html.light .text-slate-400,
-html.light .text-slate-500,
 html.mode-standard .text-slate-400,
 html.mode-standard .text-slate-500 {
   color: #475569 !important;
 }
 
-html.light .text-cyan-300,
-html.light .text-cyan-400,
-html.light .text-cyan-200,
 html.mode-standard .text-cyan-300,
 html.mode-standard .text-cyan-400,
 html.mode-standard .text-cyan-200 {
   color: #0369A1 !important;
 }
 
-html.light .text-amber-300,
-html.light .text-amber-400,
 html.mode-standard .text-amber-300,
 html.mode-standard .text-amber-400 {
   color: #B45309 !important;
 }
 
-html.light .text-emerald-300,
-html.light .text-emerald-400,
 html.mode-standard .text-emerald-300,
 html.mode-standard .text-emerald-400 {
   color: #047857 !important;
 }
 
-html.light .bg-white\/\[0\.03\],
-html.light .bg-white\/\[0\.04\],
-html.light .bg-white\/\[0\.05\],
-html.light .bg-white\/\[0\.06\],
 html.mode-standard .bg-white\/\[0\.03\],
 html.mode-standard .bg-white\/\[0\.04\],
 html.mode-standard .bg-white\/\[0\.05\],
@@ -193,11 +163,6 @@ html.mode-standard .bg-white\/\[0\.06\] {
   background-color: rgba(15, 23, 42, 0.04) !important;
 }
 
-html.light .border-white\/10,
-html.light .border-white\/15,
-html.light .border-white\/\[0\.06\],
-html.light .border-white\/\[0\.07\],
-html.light .border-white\/\[0\.08\],
 html.mode-standard .border-white\/10,
 html.mode-standard .border-white\/15,
 html.mode-standard .border-white\/\[0\.06\],
@@ -206,11 +171,6 @@ html.mode-standard .border-white\/\[0\.08\] {
   border-color: rgba(15, 23, 42, 0.12) !important;
 }
 
-html.light .bg-slate-900\/95,
-html.light .bg-slate-950,
-html.light .bg-slate-950\/70,
-html.light .bg-slate-950\/80,
-html.light .bg-\[\#0F1624\],
 html.mode-standard .bg-slate-900\/95,
 html.mode-standard .bg-slate-950,
 html.mode-standard .bg-slate-950\/70,
@@ -219,20 +179,16 @@ html.mode-standard .bg-\[\#0F1624\] {
   background-color: #FFFFFF !important;
 }
 
-html.light .fill-slate-300,
+html.mode-standard .bg-slate-900\/80 {
+  background-color: #F1F5F9 !important;
+}
+
 html.mode-standard .fill-slate-300 {
   fill: #334155 !important;
 }
 
-html.light .fill-amber-300,
 html.mode-standard .fill-amber-300 {
   fill: #B45309 !important;
-}
-
-/* Keep dark modals/overlays readable in Standard & Light mode */
-html.mode-standard .bg-slate-900\/80,
-html.light .bg-slate-900\/80 {
-  background-color: #F1F5F9 !important;
 }
 
 /* Custom Scrollbar */

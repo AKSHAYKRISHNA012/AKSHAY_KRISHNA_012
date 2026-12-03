@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, lazy, Suspense } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Check, FileDown } from 'lucide-react';
 import Navbar from './components/Navbar';
@@ -10,17 +10,31 @@ import BuildsSection from './components/BuildsSection';
 import ArsenalSection from './components/ArsenalSection';
 import ContactSection from './components/ContactSection';
 import Footer from './components/Footer';
-import ResumeModal from './components/ResumeModal';
-import CommandPalette from './components/CommandPalette';
-import AskStoryWidget from './components/AskStoryWidget';
-import PhotoLightbox from './components/PhotoLightbox';
-import DeveloperTerminal from './components/DeveloperTerminal';
-import QrCardModal from './components/QrCardModal';
-import OrbitStoryModal from './components/OrbitStoryModal';
-import TechHudBar from './components/TechHudBar';
-import StandardSummaryBar from './components/StandardSummaryBar';
-import { PROFILE, GALLERY_PHOTOS, CHAPTERS, RECRUITER_LENSES, PROJECTS } from './data/portfolioData';
+import { PROFILE, GALLERY_PHOTOS, CHAPTERS, RECRUITER_LENSES } from './data/portfolioData';
 
+// Code-split distinct UI modes and heavy modals
+const StandardView = lazy(() => import('./components/StandardView'));
+const TechView = lazy(() => import('./components/TechView'));
+const ProjectModal = lazy(() => import('./components/ProjectModal'));
+const ResumeModal = lazy(() => import('./components/ResumeModal'));
+const CommandPalette = lazy(() => import('./components/CommandPalette'));
+const AskStoryWidget = lazy(() => import('./components/AskStoryWidget'));
+const PhotoLightbox = lazy(() => import('./components/PhotoLightbox'));
+const DeveloperTerminal = lazy(() => import('./components/DeveloperTerminal'));
+const QrCardModal = lazy(() => import('./components/QrCardModal'));
+const OrbitStoryModal = lazy(() => import('./components/OrbitStoryModal'));
+
+const OBSERVED_SECTIONS = [
+  'hero',
+  'origin',
+  'leadership',
+  'trenches',
+  'builds',
+  'arsenal',
+  'connect',
+];
+
+const CHAPTER_ORDER = CHAPTERS.map((c) => c.id);
 const VALID_MODES = ['creative', 'standard', 'technology'];
 
 function getInitialViewMode() {
@@ -38,18 +52,6 @@ function getInitialViewMode() {
   return saved && VALID_MODES.includes(saved) ? saved : 'creative';
 }
 
-const OBSERVED_SECTIONS = [
-  'hero',
-  'origin',
-  'leadership',
-  'trenches',
-  'builds',
-  'arsenal',
-  'connect',
-];
-
-const CHAPTER_ORDER = CHAPTERS.map((c) => c.id);
-
 export default function App() {
   const [activeSection, setActiveSection] = useState('hero');
   const [activeLens, setActiveLens] = useState('all');
@@ -63,10 +65,6 @@ export default function App() {
   const [copied, setCopied] = useState(false);
   const [toast, setToast] = useState(null);
   const [lightboxIndex, setLightboxIndex] = useState(null);
-  const [theme, setTheme] = useState(() => {
-    if (typeof window === 'undefined') return 'dark';
-    return window.localStorage.getItem('akshay_theme') || 'dark';
-  });
   const [viewMode, setViewMode] = useState(getInitialViewMode);
   const [resumeOpen, setResumeOpen] = useState(
     () => typeof window !== 'undefined' && window.location.hash === '#resume'
@@ -79,23 +77,14 @@ export default function App() {
     }, 3400);
   }, []);
 
-  // Sync Dark / Light editorial theme and Experience Mode on <html>
+  // Sync Experience Mode class on <html>
   useEffect(() => {
     const root = document.documentElement;
-    if (theme === 'light') {
-      root.classList.remove('dark');
-      root.classList.add('light');
-    } else {
-      root.classList.remove('light');
+    root.classList.remove('mode-creative', 'mode-standard', 'mode-technology', 'light', 'dark');
+    root.classList.add(`mode-${viewMode}`);
+    if (viewMode !== 'standard') {
       root.classList.add('dark');
     }
-    window.localStorage.setItem('akshay_theme', theme);
-  }, [theme]);
-
-  useEffect(() => {
-    const root = document.documentElement;
-    root.classList.remove('mode-creative', 'mode-standard', 'mode-technology');
-    root.classList.add(`mode-${viewMode}`);
     window.localStorage.setItem('akshay_view_mode', viewMode);
   }, [viewMode]);
 
@@ -103,23 +92,21 @@ export default function App() {
     (nextMode) => {
       if (!VALID_MODES.includes(nextMode)) return;
       setViewMode(nextMode);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       const label =
         nextMode === 'technology'
-          ? 'Technology HUD'
+          ? 'Technology IDE'
           : nextMode === 'standard'
           ? 'Standard Executive'
           : 'Creative Storytelling';
-      showToast(`Switched to ${label} view`);
+      showToast(`Switched to ${label} UI`);
     },
     [showToast]
   );
 
-  const handleToggleTheme = useCallback(() => {
-    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
-  }, []);
-
-  // Scrollspy via Intersection Observer
+  // Scrollspy via Intersection Observer (Creative mode)
   useEffect(() => {
+    if (viewMode !== 'creative') return;
     const elements = OBSERVED_SECTIONS.map((id) => document.getElementById(id)).filter(
       Boolean
     );
@@ -144,7 +131,7 @@ export default function App() {
 
     elements.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
-  }, []);
+  }, [viewMode]);
 
   // Global keyboard shortcuts: Ctrl+K (Palette), Ctrl+` (Terminal), J/K (Chapter Stepping)
   useEffect(() => {
@@ -174,7 +161,7 @@ export default function App() {
       if (isTyping || anyModalOpen || e.ctrlKey || e.metaKey || e.altKey) return;
 
       const key = e.key.toLowerCase();
-      if (key === 'j' || key === 'k') {
+      if ((key === 'j' || key === 'k') && viewMode === 'creative') {
         const normalizedSection =
           activeSection === 'leadership' ? 'origin' : activeSection;
         const idx = CHAPTER_ORDER.indexOf(normalizedSection);
@@ -193,7 +180,17 @@ export default function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activeSection, paletteOpen, terminalOpen, resumeOpen, qrOpen, orbitOpen, selectedProject, lightboxIndex]);
+  }, [
+    viewMode,
+    activeSection,
+    paletteOpen,
+    terminalOpen,
+    resumeOpen,
+    qrOpen,
+    orbitOpen,
+    selectedProject,
+    lightboxIndex,
+  ]);
 
   // Support #resume, #orbit, and mode hashes (#creative, #standard, #technology, #techno)
   useEffect(() => {
@@ -281,7 +278,7 @@ export default function App() {
     const pitchText = [
       `Akshay Krishna A — ${lens.label} (Available Immediately | Thiruvananthapuram / Hybrid / Remote)`,
       lens.pitch,
-      `Highlights: SETORA Pvt Ltd Co-Founder & Director | Kompetenzen & Trinity SWE Internships | Smart Wipe (Cloud Security) | Selenium/PyTest 90% QA Coverage | Acsia Hackathon 2025 Finalist | KSUM Funded | Viksit Bharat 2025 Kerala Delegate`,
+      `Highlights: SETORA Pvt Ltd Founder & CEO | Kompetenzen & Trinity SWE Internships | Smart Wipe (Cloud Security) | Selenium/PyTest 90% QA Coverage | Acsia Hackathon 2025 Finalist | KSUM Funded | Viksit Bharat 2025 Kerala Delegate`,
       `GitHub: ${PROFILE.githubUrl} | LinkedIn: ${PROFILE.linkedinUrl} | Email: ${PROFILE.email} | Phone: ${PROFILE.phone}`,
     ].join('\n');
 
@@ -304,112 +301,136 @@ export default function App() {
         onDownloadResume={() => handleDownloadResume(false)}
         onOpenPalette={() => setPaletteOpen(true)}
         onOpenTerminal={() => setTerminalOpen(true)}
-        theme={theme}
-        onToggleTheme={handleToggleTheme}
         viewMode={viewMode}
         onChangeViewMode={handleChangeViewMode}
       />
-      <ChapterRail activeSection={activeSection} />
 
-      {viewMode === 'technology' && (
-        <TechHudBar
-          onOpenTerminal={() => setTerminalOpen(true)}
-          onOpenSmartWipe={() =>
-            setSelectedProject(PROJECTS.find((p) => p.id === 'smart-wipe') || null)
-          }
-          onOpenSeoLab={() =>
-            setSelectedProject(PROJECTS.find((p) => p.id === 'seo-intelligence') || null)
-          }
-          onSwitchMode={handleChangeViewMode}
-        />
-      )}
-
-      {viewMode === 'standard' && (
-        <StandardSummaryBar
-          onOpenOrbit={() => setOrbitOpen(true)}
-          onDownloadResume={() => handleDownloadResume(false)}
-        />
-      )}
+      {viewMode === 'creative' && <ChapterRail activeSection={activeSection} />}
 
       <main className="no-print">
-        <HeroSection
-          activeLens={activeLens}
-          onChangeLens={setActiveLens}
-          onOpenPhoto={handleOpenPhoto}
-          onCopyPitch={handleCopyPitch}
-          onOpenOrbit={() => setOrbitOpen(true)}
-          viewMode={viewMode}
-        />
-        <OriginSection
-          onOpenPhoto={handleOpenPhoto}
-          onOpenOrbit={() => setOrbitOpen(true)}
-        />
-        <ExperienceSection />
-        <BuildsSection
-          activeLens={activeLens}
-          selectedProject={selectedProject}
-          onSelectProject={setSelectedProject}
-        />
-        <ArsenalSection onOpenPhoto={handleOpenPhoto} />
-        <ContactSection
-          onDownloadResume={() => handleDownloadResume(false)}
-          onOpenResumePreview={handleOpenResumePreview}
-          onOpenQrCard={() => setQrOpen(true)}
-          copied={copied}
-          onCopyEmail={handleCopyEmail}
-          onCopyBrief={handleCopyBrief}
-        />
+        <Suspense
+          fallback={
+            <div className="min-h-screen flex items-center justify-center font-mono text-xs text-cyan-400">
+              Loading interface...
+            </div>
+          }
+        >
+          {viewMode === 'standard' ? (
+            <StandardView
+              onDownloadResume={() => handleDownloadResume(false)}
+              onOpenResumePreview={handleOpenResumePreview}
+              onOpenQrCard={() => setQrOpen(true)}
+              onOpenOrbit={() => setOrbitOpen(true)}
+              onSelectProject={setSelectedProject}
+              copied={copied}
+              onCopyEmail={handleCopyEmail}
+              onCopyBrief={handleCopyBrief}
+              onChangeViewMode={handleChangeViewMode}
+            />
+          ) : viewMode === 'technology' ? (
+            <TechView
+              onOpenTerminal={() => setTerminalOpen(true)}
+              onOpenOrbit={() => setOrbitOpen(true)}
+              onSelectProject={setSelectedProject}
+              onDownloadResume={() => handleDownloadResume(false)}
+              onOpenResumePreview={handleOpenResumePreview}
+              onOpenQrCard={() => setQrOpen(true)}
+              copied={copied}
+              onCopyEmail={handleCopyEmail}
+              onCopyBrief={handleCopyBrief}
+              onChangeViewMode={handleChangeViewMode}
+            />
+          ) : (
+            <>
+              <HeroSection
+                activeLens={activeLens}
+                onChangeLens={setActiveLens}
+                onOpenPhoto={handleOpenPhoto}
+                onCopyPitch={handleCopyPitch}
+                onOpenOrbit={() => setOrbitOpen(true)}
+                viewMode={viewMode}
+              />
+              <OriginSection onOpenOrbit={() => setOrbitOpen(true)} />
+              <ExperienceSection />
+              <BuildsSection
+                activeLens={activeLens}
+                selectedProject={selectedProject}
+                onSelectProject={setSelectedProject}
+              />
+              <ArsenalSection onOpenPhoto={handleOpenPhoto} />
+              <ContactSection
+                onDownloadResume={() => handleDownloadResume(false)}
+                onOpenResumePreview={handleOpenResumePreview}
+                onOpenQrCard={() => setQrOpen(true)}
+                copied={copied}
+                onCopyEmail={handleCopyEmail}
+                onCopyBrief={handleCopyBrief}
+              />
+            </>
+          )}
+        </Suspense>
       </main>
 
       <Footer onOpenQrCard={() => setQrOpen(true)} />
 
-      <ResumeModal isOpen={resumeOpen} onClose={handleCloseResume} />
+      <Suspense fallback={null}>
+        {viewMode !== 'creative' && (
+          <ProjectModal
+            project={selectedProject}
+            onClose={() => setSelectedProject(null)}
+          />
+        )}
 
-      <QrCardModal
-        isOpen={qrOpen}
-        onClose={() => setQrOpen(false)}
-        onVcfDownloaded={() => showToast('Saved Akshay_Krishna_A.vcf contact card')}
-      />
+        <ResumeModal isOpen={resumeOpen} onClose={handleCloseResume} />
 
-      <OrbitStoryModal
-        isOpen={orbitOpen}
-        onClose={() => setOrbitOpen(false)}
-        onOpenPhoto={handleOpenPhoto}
-      />
+        <QrCardModal
+          isOpen={qrOpen}
+          onClose={() => setQrOpen(false)}
+          onVcfDownloaded={() => showToast('Saved Akshay_Krishna_A.vcf contact card')}
+        />
 
-      <PhotoLightbox
-        activeIndex={lightboxIndex}
-        onChangeIndex={setLightboxIndex}
-        onClose={() => setLightboxIndex(null)}
-      />
+        <OrbitStoryModal
+          isOpen={orbitOpen}
+          onClose={() => setOrbitOpen(false)}
+          onOpenPhoto={handleOpenPhoto}
+        />
 
-      <CommandPalette
-        isOpen={paletteOpen}
-        onClose={() => setPaletteOpen(false)}
-        onDownloadResume={() => handleDownloadResume(true)}
-        onOpenResumePreview={handleOpenResumePreview}
-        onCopyEmail={handleCopyEmail}
-        onCopyPitch={handleCopyPitch}
-        onOpenTerminal={() => setTerminalOpen(true)}
-        onOpenQrCard={() => setQrOpen(true)}
-        onOpenOrbit={() => setOrbitOpen(true)}
-        onChangeViewMode={handleChangeViewMode}
-        onSelectProject={setSelectedProject}
-        onChangeLens={setActiveLens}
-      />
+        <PhotoLightbox
+          activeIndex={lightboxIndex}
+          onChangeIndex={setLightboxIndex}
+          onClose={() => setLightboxIndex(null)}
+        />
 
-      <DeveloperTerminal
-        isOpen={terminalOpen}
-        onClose={() => setTerminalOpen(false)}
-        onDownloadResume={handleDownloadResume}
-        onChangeLens={setActiveLens}
-        onSelectProject={setSelectedProject}
-      />
+        <CommandPalette
+          isOpen={paletteOpen}
+          onClose={() => setPaletteOpen(false)}
+          onDownloadResume={() => handleDownloadResume(true)}
+          onOpenResumePreview={handleOpenResumePreview}
+          onCopyEmail={handleCopyEmail}
+          onCopyPitch={handleCopyPitch}
+          onOpenTerminal={() => setTerminalOpen(true)}
+          onOpenQrCard={() => setQrOpen(true)}
+          onOpenOrbit={() => setOrbitOpen(true)}
+          onChangeViewMode={handleChangeViewMode}
+          onSelectProject={setSelectedProject}
+          onChangeLens={setActiveLens}
+        />
 
-      <AskStoryWidget
-        onSelectProject={setSelectedProject}
-        onDownloadResume={() => handleDownloadResume(false)}
-      />
+        <DeveloperTerminal
+          isOpen={terminalOpen}
+          onClose={() => setTerminalOpen(false)}
+          onDownloadResume={handleDownloadResume}
+          onChangeLens={setActiveLens}
+          onSelectProject={setSelectedProject}
+        />
+
+        {viewMode !== 'standard' && (
+          <AskStoryWidget
+            onSelectProject={setSelectedProject}
+            onDownloadResume={() => handleDownloadResume(false)}
+          />
+        )}
+      </Suspense>
 
       {/* Global Toast Notification */}
       <AnimatePresence>

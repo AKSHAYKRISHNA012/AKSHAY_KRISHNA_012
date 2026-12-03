@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion, useScroll, useSpring, AnimatePresence } from 'framer-motion';
-import { FileDown, Menu, X, Terminal, Search, Sun, Moon } from 'lucide-react';
+import { FileDown, Menu, X, Terminal, Search } from 'lucide-react';
 import { PROFILE } from '../data/portfolioData';
 
 const NAV_LINKS = [
@@ -22,8 +22,6 @@ export default function Navbar({
   onDownloadResume,
   onOpenPalette,
   onOpenTerminal,
-  theme,
-  onToggleTheme,
   viewMode,
   onChangeViewMode,
 }) {
@@ -148,22 +146,6 @@ export default function Navbar({
           >
             <Terminal className="w-4 h-4 text-cyan-400" />
           </button>
-
-          {viewMode !== 'standard' && (
-            <button
-              type="button"
-              onClick={onToggleTheme}
-              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-              title={theme === 'dark' ? 'Daylight Recruiter Mode' : 'Dark Engineering Mode'}
-              className="p-2 rounded-lg text-slate-300 hover:text-cyan-300 bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 transition-colors cursor-pointer"
-            >
-              {theme === 'dark' ? (
-                <Sun className="w-4 h-4 text-amber-400" />
-              ) : (
-                <Moon className="w-4 h-4 text-cyan-400" />
-              )}
-            </button>
-          )}
 
           <a
             href={PROFILE.resumePdfPath}

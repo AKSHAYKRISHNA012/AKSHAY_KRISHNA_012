@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, lazy, Suspense } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowUpRight, Sparkles, Layers, Github, Star } from 'lucide-react';
 import {
@@ -8,7 +8,8 @@ import {
   GITHUB_FALLBACK_REPOS,
   PROFILE,
 } from '../data/portfolioData';
-import ProjectModal from './ProjectModal';
+
+const ProjectModal = lazy(() => import('./ProjectModal'));
 
 export default function BuildsSection({
   activeLens,
@@ -307,10 +308,12 @@ export default function BuildsSection({
       </div>
 
       {/* Case Study Modal */}
-      <ProjectModal
-        project={selectedProject}
-        onClose={() => onSelectProject(null)}
-      />
+      <Suspense fallback={null}>
+        <ProjectModal
+          project={selectedProject}
+          onClose={() => onSelectProject(null)}
+        />
+      </Suspense>
     </section>
   );
 }

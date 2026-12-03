@@ -157,15 +157,6 @@ export default function HeroSection({
                 <Orbit className="w-4 h-4 text-cyan-400" />
                 <span>My Orbit Story</span>
               </button>
-
-              <button
-                type="button"
-                onClick={onCopyPitch}
-                className="inline-flex items-center gap-2 px-4 py-3.5 rounded-xl font-mono text-xs text-amber-300 hover:text-amber-200 bg-amber-500/[0.07] hover:bg-amber-500/[0.15] border border-amber-400/25 transition-colors cursor-pointer"
-              >
-                <Share2 className="w-3.5 h-3.5" />
-                <span>Copy 30s Pitch</span>
-              </button>
             </div>
           </motion.div>
 
@@ -202,7 +193,7 @@ export default function HeroSection({
                     {currentLens.label}
                   </h2>
                   <p className="text-xs text-slate-400">
-                    Co-Founder @ SETORA • B.Tech CSE &apos;25
+                    Founder &amp; CEO @ SETORA • B.Tech CSE &apos;25
                   </p>
                 </div>
               </div>
@@ -265,12 +256,16 @@ export default function HeroSection({
               </div>
 
               <div className="pt-3.5 border-t border-white/10 flex items-center justify-between text-xs font-mono text-slate-400">
-                <span className="inline-flex items-center gap-1.5 text-emerald-400">
-                  <Terminal className="w-3.5 h-3.5" />
-                  Ready to Ship
-                </span>
+                <button
+                  type="button"
+                  onClick={onCopyPitch}
+                  className="inline-flex items-center gap-1.5 text-amber-300 hover:text-amber-200 transition-colors cursor-pointer"
+                >
+                  <Share2 className="w-3.5 h-3.5" />
+                  <span>Copy 30s Pitch</span>
+                </button>
                 <a href="#builds" className="text-cyan-300 hover:underline">
-                  See Matching Builds →
+                  Matching Builds →
                 </a>
               </div>
             </div>

@@ -12,7 +12,6 @@ import {
   Orbit,
 } from 'lucide-react';
 import { EDUCATION, LEADERSHIP_TIMELINE, ORBIT_MILESTONES } from '../data/portfolioData';
-import JourneyMap from './JourneyMap';
 
 const LEADERSHIP_ICONS = {
   placement: Users,
@@ -22,7 +21,7 @@ const LEADERSHIP_ICONS = {
   mulearn: Trophy,
 };
 
-export default function OriginSection({ onOpenPhoto, onOpenOrbit }) {
+export default function OriginSection({ onOpenOrbit }) {
   const [selectedId, setSelectedId] = useState(LEADERSHIP_TIMELINE[0].id);
 
   return (
@@ -286,8 +285,6 @@ export default function OriginSection({ onOpenPhoto, onOpenOrbit }) {
               );
             })}
           </div>
-
-          <JourneyMap onOpenPhoto={onOpenPhoto} />
         </div>
       </div>
     </section>
