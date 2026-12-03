@@ -22,6 +22,7 @@ import SmartWipeSimulator from './SmartWipeSimulator';
 import SeoGeoSimulator from './SeoGeoSimulator';
 import CapabilityRadar from './CapabilityRadar';
 import ContactSection from './ContactSection';
+import BackendStatusPill from './BackendStatusPill';
 
 const TECH_TABS = [
   { id: 'overview', label: '01_overview.tsx' },
@@ -59,8 +60,9 @@ export default function TechView({
             <span className="text-cyan-300">branch: main</span>
             <span className="hidden md:inline text-slate-500">|</span>
             <span className="hidden md:inline text-amber-300">
-              QA: 90% cov • API: Node+SQLite+Gemini
+              QA: 90% cov
             </span>
+            <BackendStatusPill compact />
           </div>
 
           <div className="flex flex-wrap items-center gap-2 text-xs">

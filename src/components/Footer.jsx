@@ -1,5 +1,6 @@
 import { Github, Linkedin, Mail, ArrowUp, QrCode } from 'lucide-react';
 import { PROFILE } from '../data/portfolioData';
+import BackendStatusPill from './BackendStatusPill';
 
 export default function Footer({ onOpenQrCard }) {
   return (
@@ -9,9 +10,10 @@ export default function Footer({ onOpenQrCard }) {
           <p className="font-mono text-sm font-semibold text-white tracking-wider">
             {PROFILE.brand}
           </p>
-          <p className="text-xs text-slate-400 mt-1">
+          <p className="text-xs text-slate-400 mt-1 mb-2.5">
             Crafted for Akshay Krishna A • Thiruvananthapuram, Kerala
           </p>
+          <BackendStatusPill />
         </div>
 
         <div className="flex items-center gap-3">
