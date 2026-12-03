@@ -7,26 +7,26 @@ import {
   Rocket,
   ShieldCheck,
   Award,
-  Terminal,
-  Compass,
   Share2,
   Orbit,
 } from 'lucide-react';
-import { PROFILE, PROOF_METRICS, RECRUITER_LENSES, GALLERY_PHOTOS } from '../data/portfolioData';
+import { PROFILE, PROOF_METRICS, GALLERY_PHOTOS } from '../data/portfolioData';
 
 const METRIC_ICONS = [Code2, Rocket, ShieldCheck, Award];
 const HERO_MINI_IDS = ['ai-impact-summit', 'permute-award-closeup', 'ust-recognition'];
+const SPOTLIGHT_CAPABILITIES = [
+  'Full-Stack & APIs',
+  'AI / ML & CV',
+  'Cloud Security & QA',
+  'Startup Founding',
+];
 
 export default function HeroSection({
-  activeLens,
-  onChangeLens,
   onOpenPhoto,
   onCopyPitch,
   onOpenOrbit,
   viewMode,
 }) {
-  const currentLens =
-    RECRUITER_LENSES.find((l) => l.id === activeLens) || RECRUITER_LENSES[0];
 
   return (
     <section
@@ -99,36 +99,6 @@ export default function HeroSection({
               {PROFILE.subheadline}
             </p>
 
-            {/* Recruiter Lens Switcher */}
-            <div className="mb-8">
-              <p className="font-mono text-[11px] uppercase tracking-widest text-slate-400 mb-2.5 flex items-center gap-1.5">
-                <Compass className="w-3.5 h-3.5 text-cyan-400" />
-                <span>View My Story As (Recruiter Lens):</span>
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {RECRUITER_LENSES.map((lens) => {
-                  const isActive = activeLens === lens.id;
-                  const isAmber = lens.accent === 'amber';
-                  return (
-                    <button
-                      key={lens.id}
-                      type="button"
-                      onClick={() => onChangeLens(lens.id)}
-                      className={`px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border transition-all cursor-pointer ${
-                        isActive
-                          ? isAmber
-                            ? 'bg-amber-400 text-slate-950 border-amber-300 font-semibold shadow-sm shadow-amber-500/25'
-                            : 'bg-cyan-400 text-slate-950 border-cyan-300 font-semibold shadow-sm shadow-cyan-500/25'
-                          : 'bg-white/[0.04] border-white/10 text-slate-300 hover:border-white/25 hover:text-white'
-                      }`}
-                    >
-                      {lens.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
             {/* Primary CTAs */}
             <div className="flex flex-wrap items-center gap-3.5">
               <a
@@ -187,10 +157,10 @@ export default function HeroSection({
                 </button>
                 <div>
                   <p className="font-mono text-[11px] uppercase tracking-wider text-cyan-400">
-                    Active Lens
+                    Executive Spotlight
                   </p>
                   <h2 className="font-display text-lg font-bold text-white">
-                    {currentLens.label}
+                    Software Engineer &amp; Founder
                   </h2>
                   <p className="text-xs text-slate-400">
                     Founder &amp; CEO @ SETORA • B.Tech CSE &apos;25
@@ -199,7 +169,8 @@ export default function HeroSection({
               </div>
 
               <p className="text-sm text-slate-300 leading-relaxed mb-4">
-                {currentLens.pitch}
+                End-to-end builder combining production Python/React engineering, cryptographic
+                cloud security, AI workflows, and startup execution.
               </p>
 
               <div className="space-y-2 mb-4">
@@ -207,7 +178,7 @@ export default function HeroSection({
                   Priority Capabilities
                 </p>
                 <div className="flex flex-wrap gap-1.5">
-                  {currentLens.focusAreas.map((area) => (
+                  {SPOTLIGHT_CAPABILITIES.map((area) => (
                     <span
                       key={area}
                       className="font-mono text-[11px] px-2.5 py-1 rounded-md bg-white/[0.05] border border-white/10 text-slate-200"
@@ -265,7 +236,7 @@ export default function HeroSection({
                   <span>Copy 30s Pitch</span>
                 </button>
                 <a href="#builds" className="text-cyan-300 hover:underline">
-                  Matching Builds →
+                  Explore Builds →
                 </a>
               </div>
             </div>

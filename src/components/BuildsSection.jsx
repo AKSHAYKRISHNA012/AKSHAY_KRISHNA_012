@@ -4,7 +4,6 @@ import { ArrowUpRight, Sparkles, Layers, Github, Star } from 'lucide-react';
 import {
   PROJECTS,
   PROJECT_CATEGORIES,
-  RECRUITER_LENSES,
   GITHUB_FALLBACK_REPOS,
   PROFILE,
 } from '../data/portfolioData';
@@ -12,16 +11,12 @@ import {
 const ProjectModal = lazy(() => import('./ProjectModal'));
 
 export default function BuildsSection({
-  activeLens,
   selectedProject,
   onSelectProject,
 }) {
   const [activeCategory, setActiveCategory] = useState('All');
   const [githubRepos, setGithubRepos] = useState(GITHUB_FALLBACK_REPOS);
   const [liveSynced, setLiveSynced] = useState(false);
-
-  const lensObj =
-    RECRUITER_LENSES.find((l) => l.id === activeLens) || RECRUITER_LENSES[0];
 
   // Live GitHub public repos fetch with graceful fallback
   useEffect(() => {
@@ -63,16 +58,6 @@ export default function BuildsSection({
     activeCategory === 'All'
       ? PROJECTS
       : PROJECTS.filter((p) => p.categories.includes(activeCategory));
-
-  // Order lens-highlighted projects first when a specific lens is active
-  const orderedProjects =
-    activeLens === 'all'
-      ? filteredProjects
-      : [...filteredProjects].sort((a, b) => {
-          const aMatch = lensObj.featuredProjects.includes(a.id) ? 0 : 1;
-          const bMatch = lensObj.featuredProjects.includes(b.id) ? 0 : 1;
-          return aMatch - bMatch;
-        });
 
   return (
     <section
@@ -137,20 +122,13 @@ export default function BuildsSection({
             })}
           </div>
 
-          {activeLens !== 'all' && (
-            <span className="font-mono text-xs text-amber-300 bg-amber-500/10 border border-amber-500/25 px-3 py-1.5 rounded-lg self-start sm:self-center">
-              Sorted for {lensObj.label}
-            </span>
-          )}
         </div>
 
         {/* Project Grid */}
         <motion.div layout className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-14">
           <AnimatePresence mode="popLayout">
-            {orderedProjects.map((project) => {
+            {filteredProjects.map((project) => {
               const isAmber = project.accent === 'amber';
-              const isLensMatch =
-                activeLens !== 'all' && lensObj.featuredProjects.includes(project.id);
 
               return (
                 <motion.article
@@ -169,9 +147,7 @@ export default function BuildsSection({
                   }}
                   role="button"
                   tabIndex={0}
-                  className={`glass-card-interactive rounded-2xl p-6 flex flex-col justify-between cursor-pointer group ${
-                    isLensMatch ? 'border-cyan-400/45 shadow-lg shadow-cyan-500/10' : ''
-                  }`}
+                  className="glass-card-interactive rounded-2xl p-6 flex flex-col justify-between cursor-pointer group"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-4">
@@ -185,11 +161,6 @@ export default function BuildsSection({
                         >
                           {project.badge}
                         </span>
-                        {isLensMatch && (
-                          <span className="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300">
-                            Lens Match
-                          </span>
-                        )}
                         {(project.id === 'smart-wipe' || project.id === 'seo-intelligence') && (
                           <span className="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/35 text-cyan-200">
                             Interactive Lab

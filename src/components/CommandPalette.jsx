@@ -16,7 +16,7 @@ import {
   QrCode,
   Orbit,
 } from 'lucide-react';
-import { CHAPTERS, PROJECTS, PROFILE, RECRUITER_LENSES } from '../data/portfolioData';
+import { CHAPTERS, PROJECTS, PROFILE } from '../data/portfolioData';
 
 export default function CommandPalette({
   isOpen,
@@ -30,7 +30,6 @@ export default function CommandPalette({
   onOpenOrbit,
   onChangeViewMode,
   onSelectProject,
-  onChangeLens,
 }) {
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -143,18 +142,6 @@ export default function CommandPalette({
       },
     ];
 
-    const lensItems = RECRUITER_LENSES.map((lens) => ({
-      id: `lens-${lens.id}`,
-      group: 'Recruiter Lens',
-      label: `Switch Lens: ${lens.label}`,
-      hint: lens.shortLabel,
-      icon: Sparkles,
-      run: () => {
-        onChangeLens(lens.id);
-        document.getElementById('hero')?.scrollIntoView({ behavior: 'smooth' });
-      },
-    }));
-
     const chapterItems = CHAPTERS.map((ch) => ({
       id: `ch-${ch.id}`,
       group: 'Chapters',
@@ -178,7 +165,7 @@ export default function CommandPalette({
       },
     }));
 
-    const all = [...actions, ...lensItems, ...chapterItems, ...projectItems];
+    const all = [...actions, ...chapterItems, ...projectItems];
     const q = query.trim().toLowerCase();
     if (!q) return all;
     return all.filter(
@@ -187,7 +174,7 @@ export default function CommandPalette({
         item.group.toLowerCase().includes(q) ||
         item.hint.toLowerCase().includes(q)
     );
-  }, [query, onDownloadResume, onOpenResumePreview, onCopyEmail, onCopyPitch, onOpenTerminal, onOpenQrCard, onOpenOrbit, onChangeViewMode, onSelectProject, onChangeLens]);
+  }, [query, onDownloadResume, onOpenResumePreview, onCopyEmail, onCopyPitch, onOpenTerminal, onOpenQrCard, onOpenOrbit, onChangeViewMode, onSelectProject]);
 
   useEffect(() => {
     setSelectedIndex(0);

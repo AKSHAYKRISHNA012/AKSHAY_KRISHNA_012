@@ -10,7 +10,7 @@ import BuildsSection from './components/BuildsSection';
 import ArsenalSection from './components/ArsenalSection';
 import ContactSection from './components/ContactSection';
 import Footer from './components/Footer';
-import { PROFILE, GALLERY_PHOTOS, CHAPTERS, RECRUITER_LENSES } from './data/portfolioData';
+import { PROFILE, GALLERY_PHOTOS, CHAPTERS } from './data/portfolioData';
 
 // Code-split distinct UI modes and heavy modals
 const StandardView = lazy(() => import('./components/StandardView'));
@@ -54,7 +54,6 @@ function getInitialViewMode() {
 
 export default function App() {
   const [activeSection, setActiveSection] = useState('hero');
-  const [activeLens, setActiveLens] = useState('all');
   const [selectedProject, setSelectedProject] = useState(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [terminalOpen, setTerminalOpen] = useState(false);
@@ -273,18 +272,16 @@ export default function App() {
   }, [copyTextToClipboard, showToast]);
 
   const handleCopyPitch = useCallback(async () => {
-    const lens =
-      RECRUITER_LENSES.find((l) => l.id === activeLens) || RECRUITER_LENSES[0];
     const pitchText = [
-      `Akshay Krishna A — ${lens.label} (Available Immediately | Thiruvananthapuram / Hybrid / Remote)`,
-      lens.pitch,
+      `Akshay Krishna A — Software Engineer, AI Builder & Startup Founder (Available Immediately | Thiruvananthapuram / Hybrid / Remote)`,
+      `End-to-end builder combining production Python/React engineering, cryptographic cloud security, AI workflows, and startup execution.`,
       `Highlights: SETORA Pvt Ltd Founder & CEO | Kompetenzen & Trinity SWE Internships | Smart Wipe (Cloud Security) | Selenium/PyTest 90% QA Coverage | Acsia Hackathon 2025 Finalist | KSUM Funded | Viksit Bharat 2025 Kerala Delegate`,
       `GitHub: ${PROFILE.githubUrl} | LinkedIn: ${PROFILE.linkedinUrl} | Email: ${PROFILE.email} | Phone: ${PROFILE.phone}`,
     ].join('\n');
 
     await copyTextToClipboard(pitchText);
-    showToast(`30s "${lens.label}" intro copied to clipboard`);
-  }, [activeLens, copyTextToClipboard, showToast]);
+    showToast('30s intro pitch copied to clipboard');
+  }, [copyTextToClipboard, showToast]);
 
   const handleCopyBrief = useCallback(
     async (briefText) => {
@@ -343,8 +340,6 @@ export default function App() {
           ) : (
             <>
               <HeroSection
-                activeLens={activeLens}
-                onChangeLens={setActiveLens}
                 onOpenPhoto={handleOpenPhoto}
                 onCopyPitch={handleCopyPitch}
                 onOpenOrbit={() => setOrbitOpen(true)}
@@ -353,7 +348,6 @@ export default function App() {
               <OriginSection onOpenOrbit={() => setOrbitOpen(true)} />
               <ExperienceSection />
               <BuildsSection
-                activeLens={activeLens}
                 selectedProject={selectedProject}
                 onSelectProject={setSelectedProject}
               />
@@ -413,14 +407,12 @@ export default function App() {
           onOpenOrbit={() => setOrbitOpen(true)}
           onChangeViewMode={handleChangeViewMode}
           onSelectProject={setSelectedProject}
-          onChangeLens={setActiveLens}
         />
 
         <DeveloperTerminal
           isOpen={terminalOpen}
           onClose={() => setTerminalOpen(false)}
           onDownloadResume={handleDownloadResume}
-          onChangeLens={setActiveLens}
           onSelectProject={setSelectedProject}
         />
 

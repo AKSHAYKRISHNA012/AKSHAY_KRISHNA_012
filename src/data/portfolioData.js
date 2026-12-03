@@ -26,49 +26,6 @@ export const PROFILE = {
       : null),
 };
 
-export const RECRUITER_LENSES = [
-  {
-    id: 'all',
-    label: 'Full Story',
-    shortLabel: 'Full Story',
-    accent: 'cyan',
-    pitch:
-      'End-to-end builder combining production Python/React engineering, cryptographic cloud security, AI workflows, and startup execution.',
-    focusAreas: ['Full-Stack & APIs', 'AI / ML & CV', 'Cloud Security & QA', 'Startup Founding'],
-    featuredProjects: ['farm-direct', 'smart-wipe', 'ai-pm-assistant', 'agri-guru'],
-  },
-  {
-    id: 'engineering',
-    label: 'Software & AI Engineer',
-    shortLabel: 'SWE / AI',
-    accent: 'cyan',
-    pitch:
-      'Hands-on across Python (Django/FastAPI), React, C#/.NET, Selenium/PyTest (90% coverage), and LangChain/Gemini AI pipelines.',
-    focusAreas: ['Python & FastAPI/Django', 'React & REST APIs', 'Selenium + PyTest CI', 'Cryptographic Cloud Security'],
-    featuredProjects: ['smart-wipe', 'automated-testing-suite', 'ai-pm-assistant', 'agri-guru', 'dorsal-vein', 'seo-intelligence'],
-  },
-  {
-    id: 'leadership',
-    label: 'Product & Project Lead',
-    shortLabel: 'Product / PM',
-    accent: 'amber',
-    pitch:
-      'Proven technical coordinator—Founder & CEO at SETORA, Placement Coordinator at LMCST, and IEEEXtreme Kerala Co-Lead across 80+ branches.',
-    focusAreas: ['Agile Coordination', '80+ Branch Ops (IEEE)', 'Recruiter & Stakeholder Liaison', 'Product Architecture'],
-    featuredProjects: ['ai-pm-assistant', 'farm-direct', 'seo-intelligence'],
-  },
-  {
-    id: 'startup',
-    label: 'Startup & Innovation',
-    shortLabel: 'Founder / KSUM',
-    accent: 'amber',
-    pitch:
-      'Incorporated SETORA Pvt Ltd, secured ₹60,000 KSUM startup funding, won IDEA FEST, and represented Kerala at Bharat Mandapam (2025).',
-    focusAreas: ['Company Incorporation', 'KSUM Seed Grants', 'Rapid MVP Prototyping', 'Ecosystem Pitching'],
-    featuredProjects: ['farm-direct', 'agri-guru', 'seo-intelligence', 'ai-pm-assistant'],
-  },
-];
-
 export const PROOF_METRICS = [
   {
     value: '2+',

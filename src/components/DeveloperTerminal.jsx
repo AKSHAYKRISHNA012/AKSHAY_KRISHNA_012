@@ -7,14 +7,12 @@ import {
   PROJECTS,
   SKILL_CATEGORIES,
   RECOGNITIONS,
-  RECRUITER_LENSES,
 } from '../data/portfolioData';
 
 export default function DeveloperTerminal({
   isOpen,
   onClose,
   onDownloadResume,
-  onChangeLens,
   onSelectProject,
 }) {
   const [input, setInput] = useState('');
@@ -87,7 +85,6 @@ export default function DeveloperTerminal({
         '  projects [--ksum]   List flagship builds (filter KSUM)',
         '  skills [--ai]       List technical capabilities',
         '  awards              Key recognitions & Viksit Bharat 2025',
-        '  lens <mode>         Switch lens (all | engineering | leadership | startup)',
         '  download-pdf        Download Akshay_Krishna_A_Resume.pdf',
         '  contact             Email, Phone, GitHub & LinkedIn',
         '  clear | exit        Clear output or close shell',
@@ -145,19 +142,6 @@ export default function DeveloperTerminal({
         trimmed,
         RECOGNITIONS.map((r) => `★ ${r.title} — ${r.detail}`)
       );
-      return;
-    }
-
-    if (cmd === 'lens') {
-      const match = RECRUITER_LENSES.find((l) => l.id === flag);
-      if (match) {
-        onChangeLens(match.id);
-        appendOutput(trimmed, [`Switched Recruiter Lens to: ${match.label}`]);
-      } else {
-        appendOutput(trimmed, [
-          'Usage: lens <all|engineering|leadership|startup>',
-        ]);
-      }
       return;
     }
 
