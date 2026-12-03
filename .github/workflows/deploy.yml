@@ -38,6 +38,8 @@ jobs:
         env:
           VITE_BASE_PATH: ${{ steps.base.outputs.path }}
           VITE_WEB3FORMS_KEY: ${{ secrets.VITE_WEB3FORMS_KEY }}
+      - name: Run QA Verification Tests
+        run: npm test
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
